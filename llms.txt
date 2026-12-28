@@ -32,4 +32,5 @@ mote render glyphmote-out/mote.json --out rendered
 - Unit of meaning: a glyph.
 - Required fields: `memory`, `emotion`, `colour`, `tone`, `intensity`; optional `pulse` (`still`, `slow`, `steady`, `quick`; default `steady`).
 - Deterministic fingerprint: `sha256:` over sorted-key compact JSON of the canonical glyph meaning without the fingerprint.
+- Sound is fingerprint-sensitive: subtle detune and harmonic balance are derived from the fingerprint, so different meanings have unique voices even with identical notes.
 - License: MIT.

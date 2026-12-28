@@ -18,6 +18,7 @@ export interface Harmonic {
 
 export interface SoundVoice {
   frequency: number;
+  detuneCents: number;
   startSeconds: number;
   durationSeconds: number;
   gain: number;
@@ -34,6 +35,7 @@ export interface SoundSpec {
   format: "glyphmote-sound";
   version: string;
   glyph: string;
+  fingerprint: string;
   pulse: Pulse;
   bpm: number;
   sampleRate: number;
@@ -43,8 +45,28 @@ export interface SoundSpec {
   voices: SoundVoice[];
 }
 
+function round2(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
 function round3(value: number): number {
   return Math.round(value * 1000) / 1000;
+}
+
+function round4(value: number): number {
+  return Math.round(value * 10000) / 10000;
+}
+
+function fingerprintBytes(fingerprint: string): Uint8Array {
+  const hex = fingerprint.startsWith("sha256:")
+    ? fingerprint.slice("sha256:".length)
+    : fingerprint;
+  const bytes = new Uint8Array(12);
+  for (let index = 0; index < bytes.length; index++) {
+    const parsed = parseInt(hex.slice(index * 2, index * 2 + 2), 16);
+    bytes[index] = Number.isFinite(parsed) ? parsed & 0xff : 0;
+  }
+  return bytes;
 }
 
 export function pulseToBpm(pulse: Pulse): number {
@@ -62,18 +84,39 @@ export function buildSoundSpec(glyph: Glyph): SoundSpec {
   const voiceGain = round3(1 / Math.sqrt(glyph.tone.length));
   const masterGain = round3(0.5 + intensity * 0.35);
 
-  const voices: SoundVoice[] = glyph.tone.map((token, index) => ({
-    frequency: round3(toneFrequency(token)),
-    startSeconds: round3(index * step),
-    durationSeconds: round3(voiceDuration),
-    gain: voiceGain,
-    waveform: "sine",
-    harmonics: [
-      { multiple: 1, gain: 1 },
-      { multiple: 2, gain: 0.26 },
-      { multiple: 3, gain: 0.11 },
-    ],
-  }));
+  // Fingerprint-sensitive voice colour: every meaning gets its own subtle
+  // detune and harmonic balance, deterministically derived from its hash.
+  const bytes = fingerprintBytes(glyph.fingerprint);
+  const byteAt = (index: number): number => bytes[index] ?? 0;
+  const unit = (index: number): number => byteAt(index) / 255;
+  const baseDetuneCents = round2(
+    -5 + ((byteAt(0) * 256 + byteAt(1)) / 65535) * 10
+  );
+  const secondHarmonicGain = round3(0.2 + unit(2) * 0.12);
+  const thirdHarmonicGain = round3(0.06 + unit(3) * 0.1);
+
+  const voices: SoundVoice[] = glyph.tone.map((token, index) => {
+    const voiceDetuneCents = round2(
+      baseDetuneCents + (-1 + unit(4 + index) * 2)
+    );
+    const baseFrequency = toneFrequency(token);
+    const frequency = round4(
+      baseFrequency * Math.pow(2, voiceDetuneCents / 1200)
+    );
+    return {
+      frequency,
+      detuneCents: voiceDetuneCents,
+      startSeconds: round3(index * step),
+      durationSeconds: round3(voiceDuration),
+      gain: voiceGain,
+      waveform: "sine",
+      harmonics: [
+        { multiple: 1, gain: 1 },
+        { multiple: 2, gain: secondHarmonicGain },
+        { multiple: 3, gain: thirdHarmonicGain },
+      ],
+    };
+  });
 
   const lastEnd = voices.reduce(
     (latest, voice) => Math.max(latest, voice.startSeconds + voice.durationSeconds),
@@ -84,6 +127,7 @@ export function buildSoundSpec(glyph: Glyph): SoundSpec {
     format: "glyphmote-sound",
     version: LANGUAGE_VERSION,
     glyph: glyph.name,
+    fingerprint: glyph.fingerprint,
     pulse: glyph.pulse,
     bpm,
     sampleRate: SAMPLE_RATE,

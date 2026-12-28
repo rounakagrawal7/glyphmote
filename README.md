@@ -116,7 +116,7 @@ The full specification is in [`spec/GLYPHMOTE_0.1.md`](spec/GLYPHMOTE_0.1.md).
 
 **`<name>.svg`** — a 512×512 deterministic glyph built from the glyph's meaning, colour, tone count and pulse.
 
-**`<name>.wav`** and **`<name>.sound.json`** — a deterministic arpeggio (16-bit mono PCM) plus a recipe describing voices, frequencies, timing, envelope and harmonics for WebAudio or another synthesizer.
+**`<name>.wav`** and **`<name>.sound.json`** — a deterministic arpeggio (16-bit mono PCM) plus a recipe describing voices, frequencies, timing, envelope and harmonics for WebAudio or another synthesizer. The sound is **fingerprint-sensitive**: subtle detune and harmonic balance are derived from the glyph's fingerprint, so every meaning gets its own subtle voice.
 
 ## CLI
 

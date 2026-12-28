@@ -25,7 +25,9 @@ Outputs in `glyphmote-out/`:
 - `mote.json` — canonical meaning for every glyph in the file
 - `<name>.svg` — 512×512 deterministic glyph
 - `<name>.wav` — 44.1 kHz mono 16-bit deterministic sound
-- `<name>.sound.json` — recipe with frequencies, timing, envelope, harmonics
+- `<name>.sound.json` — recipe with frequencies, detune, timing, envelope, harmonics and the glyph fingerprint
+
+The sound is fingerprint-sensitive: detune and harmonic balance are derived from the fingerprint, so two meanings with the same tone sequence still have their own subtle voice.
 
 ## Workflow
 

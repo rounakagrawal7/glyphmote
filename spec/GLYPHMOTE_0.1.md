@@ -226,7 +226,23 @@ masterGain      = round3(0.5 + I × 0.35)
 durationSeconds = round3(max(0.8, lastVoiceStart + voiceDuration + 0.05))
 ```
 
-Each tone (in order) becomes a sine voice starting at `index × step` with harmonics at multiples 1 (gain 1), 2 (gain 0.26), 3 (gain 0.11). All values are rounded to 3 decimals in `*.sound.json`.
+#### Fingerprint-sensitive voice colour
+
+Every glyph's voice is subtly coloured by its fingerprint, so different meanings never share the same voice even when their musical fields match. Take the first 12 bytes of the fingerprint's SHA-256 hex digest (after `sha256:`):
+
+```text
+unit(n)             = bytes[n] / 255
+baseDetuneCents     = round2(-5 + ((bytes[0] × 256 + bytes[1]) / 65535) × 10)
+secondHarmonicGain  = round3(0.20 + unit(2) × 0.12)
+thirdHarmonicGain   = round3(0.06 + unit(3) × 0.10)
+voiceDetuneCents(i) = round2(baseDetuneCents + (-1 + unit(4 + i) × 2))
+baseFrequency       = toneFrequency(tone[i])
+frequency(i)        = round4(baseFrequency × 2^(voiceDetuneCents(i) / 1200))
+```
+
+Each tone (in order) becomes a sine voice starting at `index × step`, with `detuneCents = voiceDetuneCents(i)` and harmonics at multiples 1 (gain 1), 2 (`secondHarmonicGain`), 3 (`thirdHarmonicGain`). The `*.sound.json` recipe includes the glyph's full `fingerprint`.
+
+Rounding in `*.sound.json`: voice frequencies to 4 decimals, `detuneCents` to 2 decimals, harmonic gains and all other values to 3 decimals.
 
 WAV output: 44.1 kHz, mono, 16-bit little-endian PCM, 20 ms global fade, peak limited to 0.92. The WAV is generated from the exact `*.sound.json` recipe, so a conforming WebAudio implementation can reproduce the sound. Reference implementation `src/sound.ts` is normative for v0.1.
 

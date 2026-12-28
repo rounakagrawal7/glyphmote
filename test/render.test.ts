@@ -7,6 +7,7 @@ import {
   renderGlyph,
   renderSoundWav,
   SAMPLE_RATE,
+  toneFrequency,
 } from "../src/index.js";
 
 const FIRST_LIGHT = `glyph first-light {
@@ -64,17 +65,33 @@ test("glyph and sound render identically from canonical JSON round-trip", () => 
   assert.deepEqual(buildSoundSpec(copy), buildSoundSpec(original));
 });
 
+function centsBetween(a: number, b: number): number {
+  return 1200 * Math.log2(a / b);
+}
+
 test("buildSoundSpec maps notes and pulse to a WebAudio-friendly recipe", () => {
   const glyph = compile(FIRST_LIGHT).glyphs[0]!;
   const spec = buildSoundSpec(glyph);
   assert.equal(spec.format, "glyphmote-sound");
+  assert.equal(spec.glyph, "first-light");
+  assert.equal(spec.fingerprint, glyph.fingerprint);
   assert.equal(spec.sampleRate, SAMPLE_RATE);
   assert.equal(spec.bpm, 72);
   assert.equal(spec.pulse, "slow");
   assert.equal(spec.voices.length, 3);
-  assert.equal(spec.voices[0]!.frequency, 261.626);
-  assert.equal(spec.voices[1]!.frequency, 329.628);
-  assert.equal(spec.voices[2]!.frequency, 391.995);
+
+  const notes = ["C4", "E4", "G4"];
+  for (let index = 0; index < notes.length; index++) {
+    const voice = spec.voices[index]!;
+    const offset = centsBetween(voice.frequency, toneFrequency(notes[index]!));
+    assert.ok(Math.abs(offset) <= 6.01, `voice ${index} is within 6 cents, got ${offset}`);
+    assert.ok(voice.detuneCents >= -6 && voice.detuneCents <= 6);
+    assert.ok(Math.abs(offset - voice.detuneCents) < 0.02);
+    assert.equal(voice.harmonics[0]!.multiple, 1);
+    assert.equal(voice.harmonics[0]!.gain, 1);
+    assert.ok(voice.harmonics[1]!.gain >= 0.2 && voice.harmonics[1]!.gain <= 0.32);
+    assert.ok(voice.harmonics[2]!.gain >= 0.06 && voice.harmonics[2]!.gain <= 0.16);
+  }
   assert.ok(spec.voices[1]!.startSeconds > spec.voices[0]!.startSeconds);
   assert.ok(spec.durationSeconds > 1);
   assert.ok(spec.masterGain >= 0 && spec.masterGain <= 1);
@@ -82,6 +99,18 @@ test("buildSoundSpec maps notes and pulse to a WebAudio-friendly recipe", () => 
   const quick = buildSoundSpec(compile(SPARK).glyphs[0]!);
   assert.equal(quick.bpm, 132);
   assert.equal(quick.voices.length, 4);
+});
+
+test("sound is fingerprint-sensitive — same notes, different memory gives a unique voice", () => {
+  const first = compile(FIRST_LIGHT).glyphs[0]!;
+  const other = compile(
+    FIRST_LIGHT.replace("the morning you stayed", "the evening you left")
+  ).glyphs[0]!;
+  const specA = buildSoundSpec(first);
+  const specB = buildSoundSpec(other);
+  assert.notEqual(specA.fingerprint, specB.fingerprint);
+  assert.notDeepEqual(specA.voices, specB.voices);
+  assert.notDeepEqual(renderSoundWav(first), renderSoundWav(other));
 });
 
 test("renderSoundWav produces deterministic 16-bit mono PCM WAV", () => {
