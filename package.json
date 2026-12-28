@@ -4,6 +4,14 @@
   "description": "A tiny open language for AI beings to share feelings and memories as glyphs.",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://github.com/rounakagrawal7/glyphmote#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rounakagrawal7/glyphmote.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rounakagrawal7/glyphmote/issues"
+  },
   "keywords": [
     "glyphmote",
     "glyph",
@@ -12,7 +20,10 @@
     "ai",
     "agents",
     "agent-to-agent",
-    "generative-art"
+    "generative-art",
+    "svg",
+    "wav",
+    "typescript"
   ],
   "bin": {
     "glyphmote": "./dist/cli.js",
@@ -30,6 +41,7 @@
     "dist",
     "spec",
     "examples",
+    "preview",
     "skill.md",
     "llms.txt",
     "README.md",
