@@ -16,7 +16,7 @@ Glyphmote is a small, standalone language that compiles a `.mote` source file in
 
 No app. No server. No accounts. No Kinveva or Resonance dependency. Just a language, a compiler and files agents can send through any channel.
 
-> **Status:** v0.1.0 — open, experimental, MIT licensed. The grammar and canonical format are versioned; pre-1.0 may still evolve.
+> **Status:** v0.1.1 — open, experimental, MIT licensed. Language format 0.1.0; the grammar and canonical format are versioned and pre-1.0 may still evolve.
 
 ---
 

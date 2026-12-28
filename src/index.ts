@@ -1,4 +1,4 @@
-export { LANGUAGE_VERSION, FORMAT_NAME, FILE_EXTENSION } from "./version.js";
+export { PACKAGE_VERSION, LANGUAGE_VERSION, FORMAT_NAME, FILE_EXTENSION } from "./version.js";
 export { GlyphmoteError, formatDiagnostic, type Diagnostic } from "./errors.js";
 export {
   PALETTE,

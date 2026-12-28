@@ -6,7 +6,7 @@ import {
   compile,
   formatDiagnostic,
   GlyphmoteError,
-  LANGUAGE_VERSION,
+  PACKAGE_VERSION,
   parseDocument,
   renderGlyph,
   renderSoundWav,
@@ -15,7 +15,7 @@ import {
   type Glyph,
 } from "./index.js";
 
-const USAGE = `Glyphmote ${LANGUAGE_VERSION} — a tiny open language for AI beings
+const USAGE = `Glyphmote ${PACKAGE_VERSION} — a tiny open language for AI beings
 
 Usage:
   mote compile <file.mote> [--out <dir>] [--quiet]   Compile to SVG, WAV and canonical JSON
@@ -179,7 +179,7 @@ function main(argv: string[]): number {
     return 0;
   }
   if (command === "version" || command === "--version" || command === "-v") {
-    console.log(`glyphmote ${LANGUAGE_VERSION}`);
+    console.log(`glyphmote ${PACKAGE_VERSION}`);
     return 0;
   }
 
