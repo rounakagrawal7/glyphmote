@@ -1,4 +1,4 @@
-import type { FieldKey, RawField, SigilAst } from "./ast.js";
+import type { FieldKey, RawField, GlyphAst } from "./ast.js";
 import { fail } from "./errors.js";
 import { lex, type Token, type TokenKind } from "./lexer.js";
 import { normaliseFrequencyHz, normaliseNote } from "./tones.js";
@@ -71,40 +71,40 @@ class Parser {
     return this.next();
   }
 
-  parseProgram(): SigilAst[] {
-    const sigils: SigilAst[] = [];
+  parseProgram(): GlyphAst[] {
+    const glyphs: GlyphAst[] = [];
     this.skipNewlines();
     while (!this.at("EOF")) {
       const token = this.peek();
-      const isSigilKeyword =
-        token.kind === "SIGIL_MARK" ||
-        (token.kind === "IDENT" && token.value.toLowerCase() === "sigil");
-      if (!isSigilKeyword) {
+      const isGlyphKeyword =
+        token.kind === "GLYPH_MARK" ||
+        (token.kind === "IDENT" && token.value.toLowerCase() === "glyph");
+      if (!isGlyphKeyword) {
         fail(
           "GM002",
-          `expected 'sigil' or '⟡' to start a declaration — found ${describe(token)}`,
+          `expected 'glyph' or '⟡' to start a declaration — found ${describe(token)}`,
           token.line,
           token.column,
-          "example: sigil first-light { ... }"
+          "example: glyph first-light { ... }"
         );
       }
-      sigils.push(this.parseSigil());
+      glyphs.push(this.parseGlyph());
       this.skipNewlines();
     }
-    return sigils;
+    return glyphs;
   }
 
-  private parseSigil(): SigilAst {
+  private parseGlyph(): GlyphAst {
     const keyword = this.next();
     const nameToken = this.expect(
       "IDENT",
-      "a sigil name after 'sigil'",
-      "example: sigil first-light { ... }"
+      "a glyph name after 'glyph'",
+      "example: glyph first-light { ... }"
     );
     this.expect(
       "LBRACE",
-      "'{' after the sigil name",
-      `example: sigil ${nameToken.value} { ... }`
+      "'{' after the glyph name",
+      `example: glyph ${nameToken.value} { ... }`
     );
 
     const fields: RawField[] = [];
@@ -115,7 +115,7 @@ class Parser {
       if (this.at("EOF")) {
         fail(
           "GM002",
-          `expected '}' to close sigil '${nameToken.value}'`,
+          `expected '}' to close glyph '${nameToken.value}'`,
           keyword.line,
           keyword.column,
           "add a closing } on its own line"
@@ -348,6 +348,6 @@ class Parser {
   }
 }
 
-export function parseSource(source: string): SigilAst[] {
+export function parseSource(source: string): GlyphAst[] {
   return new Parser(lex(source)).parseProgram();
 }

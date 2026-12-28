@@ -1,4 +1,4 @@
-// Glyph sugar: ⟡ opens a sigil, — is memory, ⌁ is pulse.
+// Glyph sugar: ⟡ opens a glyph, — is memory, ⌁ is pulse.
 ⟡ quiet-ember {
   — "the ember still glowing after everyone left"
   emotion: hope

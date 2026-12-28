@@ -12,7 +12,7 @@ import {
   renderSoundWav,
   type Diagnostic,
   type MoteDocument,
-  type Sigil,
+  type Glyph,
 } from "./index.js";
 
 const USAGE = `Glyphmote ${LANGUAGE_VERSION} — a tiny open language for AI beings
@@ -35,8 +35,8 @@ Examples:
   mote check examples/first-light.mote
   mote render glyphmote-out/mote.json --out rendered
 
-Every compiled sigil produces:
-  <name>.svg         deterministic sigil glyph
+Every compiled glyph produces:
+  <name>.svg         deterministic glyph glyph
   <name>.wav         deterministic sound (44.1 kHz mono PCM)
   <name>.sound.json  WebAudio-friendly synthesis recipe`;
 
@@ -101,21 +101,21 @@ function writeOutputs(document: MoteDocument, outDir: string, includeDocument: b
   if (includeDocument) {
     write("mote.json", `${JSON.stringify(document, null, 2)}\n`);
   }
-  for (const sigil of document.sigils) {
-    write(`${sigil.name}.svg`, renderGlyph(sigil));
-    write(`${sigil.name}.wav`, Buffer.from(renderSoundWav(sigil)));
-    write(`${sigil.name}.sound.json`, `${JSON.stringify(buildSoundSpec(sigil), null, 2)}\n`);
+  for (const glyph of document.glyphs) {
+    write(`${glyph.name}.svg`, renderGlyph(glyph));
+    write(`${glyph.name}.wav`, Buffer.from(renderSoundWav(glyph)));
+    write(`${glyph.name}.sound.json`, `${JSON.stringify(buildSoundSpec(glyph), null, 2)}\n`);
   }
 
   if (!quiet) {
-    const sigilWord = document.sigils.length === 1 ? "sigil" : "sigils";
-    console.log(`compiled ${document.sigils.length} ${sigilWord} → ${resolve(outDir)}`);
+    const glyphWord = document.glyphs.length === 1 ? "glyph" : "glyphs";
+    console.log(`compiled ${document.glyphs.length} ${glyphWord} → ${resolve(outDir)}`);
     for (const file of files) console.log(`  ${file}`);
   }
 }
 
-function renderSigils(sigils: Sigil[]): string {
-  return sigils.map((sigil) => sigil.name).join(", ");
+function renderGlyphs(glyphs: Glyph[]): string {
+  return glyphs.map((glyph) => glyph.name).join(", ");
 }
 
 function commandCompile(args: string[]): void {
@@ -144,8 +144,8 @@ function commandCheck(args: string[]): void {
     if (error instanceof GlyphmoteError) throw new SourceError(error, inputPath);
     throw error;
   }
-  const sigilWord = document.sigils.length === 1 ? "sigil" : "sigils";
-  console.log(`ok — ${document.sigils.length} ${sigilWord}: ${renderSigils(document.sigils)}`);
+  const glyphWord = document.glyphs.length === 1 ? "glyph" : "glyphs";
+  console.log(`ok — ${document.glyphs.length} ${glyphWord}: ${renderGlyphs(document.glyphs)}`);
 }
 
 function commandRender(args: string[]): void {

@@ -1,5 +1,5 @@
 // Glyphmote example: a warm memory, slow amber arpeggio.
-sigil first-light {
+glyph first-light {
   memory: "the morning you stayed"
   emotion: warmth
   colour: amber

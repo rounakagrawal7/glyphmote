@@ -10,7 +10,7 @@ import {
   type MoteDocument,
 } from "../src/index.js";
 
-const FIRST_LIGHT = `sigil first-light {
+const FIRST_LIGHT = `glyph first-light {
   memory: "the morning you stayed"
   emotion: warmth
   colour: amber
@@ -38,22 +38,22 @@ test("compiles canonical ASCII syntax into a deterministic document", () => {
   const document = compile(FIRST_LIGHT);
   assert.equal(document.format, "glyphmote");
   assert.equal(document.version, LANGUAGE_VERSION);
-  assert.equal(document.sigils.length, 1);
-  const sigil = document.sigils[0]!;
-  assert.equal(sigil.name, "first-light");
-  assert.equal(sigil.memory, "the morning you stayed");
-  assert.equal(sigil.emotion, "warmth");
-  assert.equal(sigil.colour, "amber");
-  assert.equal(sigil.colourHex, "#e8a33d");
-  assert.deepEqual(sigil.tone, ["C4", "E4", "G4"]);
-  assert.equal(sigil.intensity, 0.62);
-  assert.equal(sigil.pulse, "slow");
-  assert.match(sigil.fingerprint, /^sha256:[0-9a-f]{64}$/);
+  assert.equal(document.glyphs.length, 1);
+  const glyph = document.glyphs[0]!;
+  assert.equal(glyph.name, "first-light");
+  assert.equal(glyph.memory, "the morning you stayed");
+  assert.equal(glyph.emotion, "warmth");
+  assert.equal(glyph.colour, "amber");
+  assert.equal(glyph.colourHex, "#e8a33d");
+  assert.deepEqual(glyph.tone, ["C4", "E4", "G4"]);
+  assert.equal(glyph.intensity, 0.62);
+  assert.equal(glyph.pulse, "slow");
+  assert.match(glyph.fingerprint, /^sha256:[0-9a-f]{64}$/);
   assert.deepEqual(compile(FIRST_LIGHT), document);
 });
 
 test("glyph sugar ⟡ ⌁ — is equivalent to the ASCII keywords", () => {
-  const ascii = compile(`sigil quiet-ember {
+  const ascii = compile(`glyph quiet-ember {
   memory: "the ember still glowing after everyone left"
   emotion: hope
   colour: ember
@@ -75,7 +75,7 @@ test("glyph sugar ⟡ ⌁ — is equivalent to the ASCII keywords", () => {
 });
 
 test("field order does not affect canonical output or fingerprint", () => {
-  const a = compile(`sigil order-test {
+  const a = compile(`glyph order-test {
   memory: "same memory"
   emotion: calm
   colour: teal
@@ -84,7 +84,7 @@ test("field order does not affect canonical output or fingerprint", () => {
   pulse: still
 }
 `);
-  const b = compile(`sigil order-test {
+  const b = compile(`glyph order-test {
   pulse: still
   intensity: 0.40
   tone: A3 C4 E4
@@ -97,7 +97,7 @@ test("field order does not affect canonical output or fingerprint", () => {
 });
 
 test("defaults pulse to steady, expands short hex, and normalises frequency tones", () => {
-  const document = compile(`sigil normalise {
+  const document = compile(`glyph normalise {
   memory: "a normal form"
   emotion: "quiet joy"
   colour: #AbC
@@ -105,26 +105,26 @@ test("defaults pulse to steady, expands short hex, and normalises frequency tone
   intensity: 0.123456
 }
 `);
-  const sigil = document.sigils[0]!;
-  assert.equal(sigil.pulse, "steady");
-  assert.equal(sigil.colour, "#aabbcc");
-  assert.equal(sigil.colourHex, "#aabbcc");
-  assert.equal(sigil.emotion, "quiet joy");
-  assert.deepEqual(sigil.tone, ["440Hz", "261.626Hz"]);
-  assert.equal(sigil.intensity, 0.1235);
+  const glyph = document.glyphs[0]!;
+  assert.equal(glyph.pulse, "steady");
+  assert.equal(glyph.colour, "#aabbcc");
+  assert.equal(glyph.colourHex, "#aabbcc");
+  assert.equal(glyph.emotion, "quiet joy");
+  assert.deepEqual(glyph.tone, ["440Hz", "261.626Hz"]);
+  assert.equal(glyph.intensity, 0.1235);
 });
 
-test("multiple sigils, comments, and escapes are supported", () => {
+test("multiple glyphs, comments, and escapes are supported", () => {
   const document = compile(`// leading comment
 # another comment style
-sigil one {
+glyph one {
   memory: "line one\\nline two \\"quoted\\""
   emotion: wonder
   colour: #ff00aa // trailing comment
   tone: C4
   intensity: 0
 }
-sigil two {
+glyph two {
   memory: "\\u2735 star"
   emotion: playful
   colour: coral
@@ -133,17 +133,17 @@ sigil two {
   pulse: quick
 }
 `);
-  assert.equal(document.sigils.length, 2);
-  assert.equal(document.sigils[0]!.memory, 'line one\nline two "quoted"');
-  assert.equal(document.sigils[0]!.colour, "#ff00aa");
-  assert.equal(document.sigils[0]!.intensity, 0);
-  assert.equal(document.sigils[1]!.memory, "✵ star");
-  assert.equal(document.sigils[1]!.pulse, "quick");
+  assert.equal(document.glyphs.length, 2);
+  assert.equal(document.glyphs[0]!.memory, 'line one\nline two "quoted"');
+  assert.equal(document.glyphs[0]!.colour, "#ff00aa");
+  assert.equal(document.glyphs[0]!.intensity, 0);
+  assert.equal(document.glyphs[1]!.memory, "✵ star");
+  assert.equal(document.glyphs[1]!.pulse, "quick");
 });
 
 test("fingerprint changes when meaning changes", () => {
-  const a = compile(FIRST_LIGHT).sigils[0]!;
-  const b = compile(FIRST_LIGHT.replace("the morning you stayed", "the morning you left")).sigils[0]!;
+  const a = compile(FIRST_LIGHT).glyphs[0]!;
+  const b = compile(FIRST_LIGHT.replace("the morning you stayed", "the morning you left")).glyphs[0]!;
   assert.notEqual(a.fingerprint, b.fingerprint);
 });
 
@@ -152,7 +152,7 @@ test("canonical document round-trips through parseDocument", () => {
   const parsed = parseDocument(JSON.stringify(document));
   assert.deepEqual(parsed, document);
   const doc = JSON.parse(JSON.stringify(document)) as MoteDocument;
-  doc.sigils[0]!.memory = "tampered";
+  doc.glyphs[0]!.memory = "tampered";
   assert.throws(() => parseDocument(doc), (error: unknown) => {
     assert.ok(error instanceof GlyphmoteError);
     assert.deepEqual(codes(error), ["GM009"]);
@@ -161,7 +161,7 @@ test("canonical document round-trips through parseDocument", () => {
 });
 
 test("missing required fields produce GM006 diagnostics", () => {
-  const error = expectError(`sigil incomplete {
+  const error = expectError(`glyph incomplete {
   memory: "only one field"
 }
 `);
@@ -197,7 +197,7 @@ test("invalid field values produce helpful GM007 diagnostics", () => {
 });
 
 test("structural errors have distinct diagnostic codes", () => {
-  const duplicateField = expectError(`sigil dup {
+  const duplicateField = expectError(`glyph dup {
   memory: "a"
   memory: "b"
   emotion: calm
@@ -217,10 +217,10 @@ test("structural errors have distinct diagnostic codes", () => {
   const empty = expectError("// only comments here\n");
   assert.deepEqual(codes(empty), ["GM008"]);
 
-  const syntax = expectError('sigil broken {\n  memory "missing colon"\n}\n');
+  const syntax = expectError('glyph broken {\n  memory "missing colon"\n}\n');
   assert.deepEqual(codes(syntax), ["GM002"]);
 
-  const unterminated = expectError('sigil broken {\n  memory: "oops\n');
+  const unterminated = expectError('glyph broken {\n  memory: "oops\n');
   assert.deepEqual(codes(unterminated), ["GM001"]);
 });
 
@@ -231,6 +231,6 @@ test("every shipped example compiles", () => {
   for (const file of files) {
     const source = readFileSync(join(examplesDir, file), "utf8");
     const document = compile(source);
-    assert.ok(document.sigils.length >= 1, `${file} should have at least one sigil`);
+    assert.ok(document.glyphs.length >= 1, `${file} should have at least one glyph`);
   }
 });

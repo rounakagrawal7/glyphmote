@@ -20,7 +20,7 @@ test("CLI compiles an example into SVG, WAV, sound recipe and canonical JSON", (
     const outDir = join(temp, "out");
     const result = runCli(["compile", EXAMPLE, "--out", outDir]);
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /compiled 1 sigil/);
+    assert.match(result.stdout, /compiled 1 glyph/);
     for (const file of [
       "mote.json",
       "first-light.svg",
@@ -30,7 +30,7 @@ test("CLI compiles an example into SVG, WAV, sound recipe and canonical JSON", (
       assert.ok(existsSync(join(outDir, file)), `missing ${file}`);
     }
     const document = JSON.parse(readFileSync(join(outDir, "mote.json"), "utf8"));
-    assert.equal(document.sigils[0].name, "first-light");
+    assert.equal(document.glyphs[0].name, "first-light");
 
     const renderDir = join(temp, "rendered");
     const renderResult = runCli(["render", join(outDir, "mote.json"), "--out", renderDir, "--quiet"]);
@@ -50,12 +50,12 @@ test("CLI check succeeds and reports diagnostics for bad input", () => {
   try {
     const good = runCli(["check", EXAMPLE]);
     assert.equal(good.status, 0, good.stderr);
-    assert.match(good.stdout, /^ok — 1 sigil: first-light/);
+    assert.match(good.stdout, /^ok — 1 glyph: first-light/);
 
     const badPath = join(temp, "bad.mote");
     writeFileSync(
       badPath,
-      `sigil broken {
+      `glyph broken {
   memory: "no colour here"
 }
 `,

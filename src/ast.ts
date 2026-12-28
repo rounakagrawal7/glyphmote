@@ -13,7 +13,7 @@ export interface RawField {
   column: number;
 }
 
-export interface SigilAst {
+export interface GlyphAst {
   name: string;
   line: number;
   column: number;

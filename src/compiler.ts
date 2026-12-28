@@ -7,7 +7,7 @@ import { FORMAT_NAME, LANGUAGE_VERSION } from "./version.js";
 export const PULSES = ["still", "slow", "steady", "quick"] as const;
 export type Pulse = (typeof PULSES)[number];
 
-export interface Sigil {
+export interface Glyph {
   name: string;
   memory: string;
   emotion: string;
@@ -22,7 +22,7 @@ export interface Sigil {
 export interface MoteDocument {
   format: typeof FORMAT_NAME;
   version: string;
-  sigils: Sigil[];
+  glyphs: Glyph[];
 }
 
 const REQUIRED_FIELDS = [
@@ -37,21 +37,21 @@ const MAX_MEMORY_LENGTH = 500;
 const MAX_EMOTION_LENGTH = 80;
 const MAX_NAME_LENGTH = 64;
 
-function sigilContent(sigil: Omit<Sigil, "fingerprint">) {
+function glyphContent(glyph: Omit<Glyph, "fingerprint">) {
   return {
-    name: sigil.name,
-    memory: sigil.memory,
-    emotion: sigil.emotion,
-    colour: sigil.colour,
-    colourHex: sigil.colourHex,
-    tone: sigil.tone,
-    intensity: sigil.intensity,
-    pulse: sigil.pulse,
+    name: glyph.name,
+    memory: glyph.memory,
+    emotion: glyph.emotion,
+    colour: glyph.colour,
+    colourHex: glyph.colourHex,
+    tone: glyph.tone,
+    intensity: glyph.intensity,
+    pulse: glyph.pulse,
   };
 }
 
-export function fingerprintSigil(sigil: Omit<Sigil, "fingerprint">): string {
-  return sha256Fingerprint(sigilContent(sigil));
+export function fingerprintGlyph(glyph: Omit<Glyph, "fingerprint">): string {
+  return sha256Fingerprint(glyphContent(glyph));
 }
 
 export function compile(source: string): MoteDocument {
@@ -61,15 +61,15 @@ export function compile(source: string): MoteDocument {
   if (declarations.length === 0) {
     diagnostics.push({
       code: "GM008",
-      message: "a Glyphmote file needs at least one sigil",
+      message: "a Glyphmote file needs at least one glyph",
       line: 1,
       column: 1,
-      hint: "example: sigil first-light { ... }",
+      hint: "example: glyph first-light { ... }",
     });
   }
 
   const seenNames = new Map<string, { line: number }>();
-  const sigils: Sigil[] = [];
+  const glyphs: Glyph[] = [];
 
   for (const declaration of declarations) {
     const fields = new Map<string, { value: string | string[] | number; line: number; column: number }>();
@@ -77,30 +77,30 @@ export function compile(source: string): MoteDocument {
       fields.set(field.key, { value: field.value, line: field.line, column: field.column });
     }
 
-    let sigilValid = true;
+    let glyphValid = true;
     const nameKey = declaration.name.toLowerCase();
     const previousName = seenNames.get(nameKey);
     if (previousName) {
       diagnostics.push({
         code: "GM003",
-        message: `duplicate sigil name '${declaration.name}'`,
+        message: `duplicate glyph name '${declaration.name}'`,
         line: declaration.line,
         column: declaration.column,
-        hint: `a sigil with this name was already declared on line ${previousName.line}`,
+        hint: `a glyph with this name was already declared on line ${previousName.line}`,
       });
-      sigilValid = false;
+      glyphValid = false;
     } else {
       seenNames.set(nameKey, { line: declaration.line });
     }
     if (declaration.name.length > MAX_NAME_LENGTH) {
       diagnostics.push({
         code: "GM007",
-        message: `sigil name must be ${MAX_NAME_LENGTH} characters or fewer`,
+        message: `glyph name must be ${MAX_NAME_LENGTH} characters or fewer`,
         line: declaration.line,
         column: declaration.column,
         hint: "use a short name like first-light",
       });
-      sigilValid = false;
+      glyphValid = false;
     }
 
     for (const required of REQUIRED_FIELDS) {
@@ -112,7 +112,7 @@ export function compile(source: string): MoteDocument {
           column: declaration.column,
           hint: "required fields: memory, emotion, colour, tone, intensity",
         });
-        sigilValid = false;
+        glyphValid = false;
       }
     }
 
@@ -128,7 +128,7 @@ export function compile(source: string): MoteDocument {
           column: memoryField.column,
           hint: 'example: memory: "the morning you stayed"',
         });
-        sigilValid = false;
+        glyphValid = false;
       } else {
         const length = [...value].length;
         if (value.trim().length === 0) {
@@ -139,7 +139,7 @@ export function compile(source: string): MoteDocument {
             column: memoryField.column,
             hint: "write a small, specific memory — one line is enough",
           });
-          sigilValid = false;
+          glyphValid = false;
         } else if (length > MAX_MEMORY_LENGTH) {
           diagnostics.push({
             code: "GM007",
@@ -148,7 +148,7 @@ export function compile(source: string): MoteDocument {
             column: memoryField.column,
             hint: "keep the memory to one or two short sentences",
           });
-          sigilValid = false;
+          glyphValid = false;
         } else {
           memory = value;
         }
@@ -167,7 +167,7 @@ export function compile(source: string): MoteDocument {
           column: emotionField.column,
           hint: "example: emotion: warmth",
         });
-        sigilValid = false;
+        glyphValid = false;
       } else {
         const trimmed = value.trim();
         if (trimmed.length === 0) {
@@ -178,7 +178,7 @@ export function compile(source: string): MoteDocument {
             column: emotionField.column,
             hint: "example: emotion: warmth",
           });
-          sigilValid = false;
+          glyphValid = false;
         } else if ([...trimmed].length > MAX_EMOTION_LENGTH) {
           diagnostics.push({
             code: "GM007",
@@ -187,7 +187,7 @@ export function compile(source: string): MoteDocument {
             column: emotionField.column,
             hint: "use one or two words, e.g. warmth or quiet-joy",
           });
-          sigilValid = false;
+          glyphValid = false;
         } else {
           emotion = trimmed;
         }
@@ -207,7 +207,7 @@ export function compile(source: string): MoteDocument {
           column: colourField.column,
           hint: "example: colour: amber or colour: #e8a33d",
         });
-        sigilValid = false;
+        glyphValid = false;
       } else {
         const resolved = resolveColour(value);
         if (!resolved) {
@@ -218,7 +218,7 @@ export function compile(source: string): MoteDocument {
             column: colourField.column,
             hint: `use a palette name (${PALETTE_NAMES.join(", ")}) or hex like #e8a33d`,
           });
-          sigilValid = false;
+          glyphValid = false;
         } else {
           colour = resolved.colour;
           colourHex = resolved.colourHex;
@@ -237,7 +237,7 @@ export function compile(source: string): MoteDocument {
           column: toneField.column,
           hint: "example: tone: C4 E4 G4",
         });
-        sigilValid = false;
+        glyphValid = false;
       } else {
         tone = [...toneField.value];
       }
@@ -255,7 +255,7 @@ export function compile(source: string): MoteDocument {
           column: intensityField.column,
           hint: "use a decimal between 0 and 1, e.g. 0.62",
         });
-        sigilValid = false;
+        glyphValid = false;
       } else {
         intensity = Math.round(value * 10000) / 10000;
       }
@@ -273,13 +273,13 @@ export function compile(source: string): MoteDocument {
           column: pulseField.column,
           hint: "valid pulses: still, slow, steady, quick",
         });
-        sigilValid = false;
+        glyphValid = false;
       } else {
         pulse = value.toLowerCase() as Pulse;
       }
     }
 
-    if (sigilValid) {
+    if (glyphValid) {
       const content = {
         name: declaration.name,
         memory,
@@ -290,7 +290,7 @@ export function compile(source: string): MoteDocument {
         intensity,
         pulse,
       };
-      sigils.push({ ...content, fingerprint: fingerprintSigil(content) });
+      glyphs.push({ ...content, fingerprint: fingerprintGlyph(content) });
     }
   }
 
@@ -301,7 +301,7 @@ export function compile(source: string): MoteDocument {
   return {
     format: FORMAT_NAME,
     version: LANGUAGE_VERSION,
-    sigils,
+    glyphs,
   };
 }
 
@@ -334,14 +334,14 @@ export function parseDocument(input: string | unknown): MoteDocument {
       `this compiler supports ${LANGUAGE_VERSION}`
     );
   }
-  if (!Array.isArray(doc.sigils) || doc.sigils.length === 0) {
-    documentFail("canonical document must contain a non-empty 'sigils' array");
+  if (!Array.isArray(doc.glyphs) || doc.glyphs.length === 0) {
+    documentFail("canonical document must contain a non-empty 'glyphs' array");
   }
 
-  const sigils: Sigil[] = [];
+  const glyphs: Glyph[] = [];
   const seen = new Set<string>();
-  doc.sigils.forEach((entry, index) => {
-    const path = `sigils[${index}]`;
+  doc.glyphs.forEach((entry, index) => {
+    const path = `glyphs[${index}]`;
     if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
       documentFail(`${path} must be an object`);
     }
@@ -356,7 +356,7 @@ export function parseDocument(input: string | unknown): MoteDocument {
       documentFail(`${path}.name must be 1–${MAX_NAME_LENGTH} characters`);
     }
     const nameKey = name.toLowerCase();
-    if (seen.has(nameKey)) documentFail(`duplicate sigil name '${name}' in canonical document`);
+    if (seen.has(nameKey)) documentFail(`duplicate glyph name '${name}' in canonical document`);
     seen.add(nameKey);
 
     const memory = readString("memory");
@@ -393,7 +393,7 @@ export function parseDocument(input: string | unknown): MoteDocument {
       intensity: Math.round(intensity * 10000) / 10000,
       pulse: pulseRaw as Pulse,
     };
-    const expected = fingerprintSigil(content);
+    const expected = fingerprintGlyph(content);
     const provided = raw.fingerprint;
     if (typeof provided !== "string") {
       documentFail(`${path}.fingerprint must be a string`);
@@ -404,12 +404,12 @@ export function parseDocument(input: string | unknown): MoteDocument {
         "the canonical JSON may have been edited — recompile from the .mote source"
       );
     }
-    sigils.push({ ...content, fingerprint: expected });
+    glyphs.push({ ...content, fingerprint: expected });
   });
 
   return {
     format: FORMAT_NAME,
     version: LANGUAGE_VERSION,
-    sigils,
+    glyphs,
   };
 }

@@ -1,4 +1,4 @@
-import type { Pulse, Sigil } from "./compiler.js";
+import type { Pulse, Glyph } from "./compiler.js";
 import { toneFrequency } from "./tones.js";
 import { LANGUAGE_VERSION } from "./version.js";
 
@@ -33,7 +33,7 @@ export interface SoundEnvelope {
 export interface SoundSpec {
   format: "glyphmote-sound";
   version: string;
-  sigil: string;
+  glyph: string;
   pulse: Pulse;
   bpm: number;
   sampleRate: number;
@@ -51,18 +51,18 @@ export function pulseToBpm(pulse: Pulse): number {
   return PULSE_BPM[pulse];
 }
 
-export function buildSoundSpec(sigil: Sigil): SoundSpec {
-  const intensity = Math.max(0, Math.min(1, sigil.intensity));
-  const bpm = PULSE_BPM[sigil.pulse];
+export function buildSoundSpec(glyph: Glyph): SoundSpec {
+  const intensity = Math.max(0, Math.min(1, glyph.intensity));
+  const bpm = PULSE_BPM[glyph.pulse];
   const step = (60 / bpm) * 0.5;
   const noteDuration = Math.max(0.42, step * 1.9);
   const attackSeconds = round3(0.018 + (1 - intensity) * 0.022);
   const releaseSeconds = round3(0.3 + (1 - intensity) * 0.18);
   const voiceDuration = noteDuration + releaseSeconds;
-  const voiceGain = round3(1 / Math.sqrt(sigil.tone.length));
+  const voiceGain = round3(1 / Math.sqrt(glyph.tone.length));
   const masterGain = round3(0.5 + intensity * 0.35);
 
-  const voices: SoundVoice[] = sigil.tone.map((token, index) => ({
+  const voices: SoundVoice[] = glyph.tone.map((token, index) => ({
     frequency: round3(toneFrequency(token)),
     startSeconds: round3(index * step),
     durationSeconds: round3(voiceDuration),
@@ -83,8 +83,8 @@ export function buildSoundSpec(sigil: Sigil): SoundSpec {
   return {
     format: "glyphmote-sound",
     version: LANGUAGE_VERSION,
-    sigil: sigil.name,
-    pulse: sigil.pulse,
+    glyph: glyph.name,
+    pulse: glyph.pulse,
     bpm,
     sampleRate: SAMPLE_RATE,
     durationSeconds: round3(Math.max(0.8, lastEnd + 0.05)),
@@ -100,8 +100,8 @@ function writeAscii(view: DataView, offset: number, text: string): void {
   }
 }
 
-export function renderSoundWav(sigil: Sigil): Uint8Array {
-  const spec = buildSoundSpec(sigil);
+export function renderSoundWav(glyph: Glyph): Uint8Array {
+  const spec = buildSoundSpec(glyph);
   const sampleCount = Math.max(1, Math.ceil(spec.durationSeconds * spec.sampleRate));
   const mix = new Float64Array(sampleCount);
   const { attackSeconds, releaseSeconds } = spec.envelope;

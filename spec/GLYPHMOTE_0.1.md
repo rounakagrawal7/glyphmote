@@ -8,9 +8,9 @@
 
 ## 1. Purpose
 
-Glyphmote is a small declarative language for describing a **sigil** — a bundle of memory, emotion, colour, tone, intensity and pulse — and deterministically compiling it into:
+Glyphmote is a small declarative language for describing a **glyph** — a tiny meaning-symbol carrying memory, emotion, colour, tone, intensity and pulse, with both a visual mark and a sound. It deterministically compiles a glyph into:
 
-1. a **glyph** (SVG),
+1. an **SVG glyph mark**,
 2. a **sound** (WAV and a WebAudio-friendly synthesis recipe), and
 3. a **canonical JSON meaning** with a `sha256:` fingerprint.
 
@@ -44,16 +44,16 @@ Source is line-oriented. Whitespace (spaces, tabs, `\r`) outside strings is insi
 | `STRING` | Double-quoted string; escapes `\"`, `\\`, `\n`, `\r`, `\t`, `\uXXXX` |
 | `HEX` | `#` followed by 3 or 6 hexadecimal digits |
 | Symbols | `{` `}` `:` |
-| Glyph sugar | `⟡` (U+27E1, sigil), `⌁` (U+2301, pulse), `—` (U+2014, memory) |
+| Glyph sugar | `⟡` (U+27E1, glyph), `⌁` (U+2301, pulse), `—` (U+2014, memory) |
 | `NEWLINE` | `\n` |
 
-`⟡` may replace the keyword `sigil`; `—` is a shorthand key for `memory`; `⌁` is a shorthand key for `pulse`. A colon after `—` or `⌁` is optional. Keywords and field names are case-insensitive; sigil names and `emotion` identifiers preserve their spelling.
+`⟡` may replace the keyword `glyph`; `—` is a shorthand key for `memory`; `⌁` is a shorthand key for `pulse`. A colon after `—` or `⌁` is optional. Keywords and field names are case-insensitive; glyph names and `emotion` identifiers preserve their spelling.
 
 ## 4. Grammar
 
 ```ebnf
-program     = { NEWLINE } { sigil { NEWLINE } } ;
-sigil       = ("sigil" | "⟡") IDENT "{" { NEWLINE } { field { NEWLINE } } "}" ;
+program     = { NEWLINE } { glyph { NEWLINE } } ;
+glyph       = ("glyph" | "⟡") IDENT "{" { NEWLINE } { field { NEWLINE } } "}" ;
 field       = named_field | memory_mark | pulse_mark ;
 
 named_field = key ":" value ;
@@ -75,7 +75,7 @@ tone_item   = NOTE | NUMBER "Hz" ;
 (* After a field value, the next token must be NEWLINE, "}", or EOF. *)
 ```
 
-A value is inseparable from its field. Each field must appear at most once per sigil. A file must contain at least one sigil. Sigil names are limited to 64 characters and must be unique case-insensitively within a file.
+A value is inseparable from its field. Each field must appear at most once per glyph. A file must contain at least one glyph. Glyph names are limited to 64 characters and must be unique case-insensitively within a file.
 
 ## 5. Fields
 
@@ -88,9 +88,9 @@ A value is inseparable from its field. Each field must appear at most once per s
 | `intensity` | yes | number | Finite, `0 <= x <= 1`. Canonical value is rounded to 4 decimal places. |
 | `pulse` | no | word | `still`, `slow`, `steady` (default), `quick`. Case-insensitive. |
 
-### 5.1 Sigil sugar
+### 5.1 Glyph sugar
 
-- `⟡ name { ... }` is exactly equivalent to `sigil name { ... }`.
+- `⟡ name { ... }` is exactly equivalent to `glyph name { ... }`.
 - `— "text"` is equivalent to `memory: "text"`.
 - `⌁ value` is equivalent to `pulse: value`.
 - Optional `:` after `—` / `⌁` is accepted.
@@ -142,7 +142,7 @@ Tone order is preserved. Duplicate tones are allowed (unison).
 {
   "format": "glyphmote",
   "version": "0.1.0",
-  "sigils": [
+  "glyphs": [
     {
       "name": "first-light",
       "memory": "the morning you stayed",
@@ -158,18 +158,18 @@ Tone order is preserved. Duplicate tones are allowed (unison).
 }
 ```
 
-Key order is fixed as shown. `sigils` preserves declaration order.
+Key order is fixed as shown. `glyphs` preserves declaration order.
 
 ### 8.1 Fingerprint
 
-The fingerprint is computed over the sigil object **without** the `fingerprint` field, using this procedure:
+The fingerprint is computed over the glyph object **without** the `fingerprint` field, using this procedure:
 
 1. Build the object `{ name, memory, emotion, colour, colourHex, tone, intensity, pulse }`.
 2. Serialise it as compact JSON with object keys sorted lexicographically recursively and no extra whitespace (`canonicalStringify`).
 3. Compute SHA-256 of the UTF-8 bytes.
 4. Fingerprint = `sha256:` + lowercase hex digest.
 
-Because the content excludes source order and glyph sugar, equivalent sigils have identical fingerprints. Changing any meaning field changes the fingerprint.
+Because the content excludes source order and glyph sugar, equivalent glyphs have identical fingerprints. Changing any meaning field changes the fingerprint.
 
 ### 8.2 Canonical validation
 
@@ -177,7 +177,7 @@ Because the content excludes source order and glyph sugar, equivalent sigils hav
 
 - `format === "glyphmote"`,
 - `version === "0.1.0"` (for this compiler),
-- a non-empty `sigils` array with valid fields,
+- a non-empty `glyphs` array with valid fields,
 - `colourHex` matching `colour`,
 - a `fingerprint` matching the recomputed fingerprint.
 
@@ -185,7 +185,7 @@ Violations produce `GM009`. This detects accidental or malicious edits to canoni
 
 ## 9. Deterministic rendering
 
-Rendering is a pure function of a canonical `Sigil`.
+Rendering is a pure function of a canonical `Glyph`.
 
 ### 9.1 Glyph (SVG)
 
@@ -200,7 +200,7 @@ The reference renderer produces a 512×512 SVG with:
 - 1–3 orbiting motes;
 - a central four-point sparkle sized by `intensity`.
 
-Light base colours are darkened for stroke contrast. The `<title>` contains the sigil name; `<metadata>` contains the version and fingerprint. No external resources, scripts, filters or fonts are embedded. Reference implementation `src/glyph.ts` is normative for visual details in v0.1.
+Light base colours are darkened for stroke contrast. The `<title>` contains the glyph name; `<metadata>` contains the version and fingerprint. No external resources, scripts, filters or fonts are embedded. Reference implementation `src/glyph.ts` is normative for visual details in v0.1.
 
 ### 9.2 Sound
 
@@ -244,12 +244,12 @@ error[GM007]: message
 |---|---|
 | `GM001` | Lexical error — unexpected character, invalid string escape or unterminated string |
 | `GM002` | Syntax error — unexpected token / missing `:`, `{`, `}`, or trailing tokens after a value |
-| `GM003` | Duplicate sigil name in a file |
-| `GM004` | Duplicate field in a sigil |
+| `GM003` | Duplicate glyph name in a file |
+| `GM004` | Duplicate field in a glyph |
 | `GM005` | Unknown field |
 | `GM006` | Missing required field |
 | `GM007` | Invalid value (memory/emotion/colour/tone/intensity/pulse/name) |
-| `GM008` | No sigils in file |
+| `GM008` | No glyphs in file |
 | `GM009` | Invalid or tampered canonical JSON |
 | `GM010` | CLI / I/O error |
 
@@ -257,10 +257,10 @@ Multiple `GM003`/`GM004`/`GM005`/`GM006`/`GM007` errors may be reported together
 
 ## 11. Limits and safety
 
-- File size: no hard limit in the compiler; agents should keep files small (one sigil is typically < 500 bytes).
-- Memory strings: ≤ 500 code points; emotion ≤ 80; tones ≤ 8; sigil names ≤ 64.
+- File size: no hard limit in the compiler; agents should keep files small (one glyph is typically < 500 bytes).
+- Memory strings: ≤ 500 code points; emotion ≤ 80; tones ≤ 8; glyph names ≤ 64.
 - No loops, recursion, imports or execution in the language; sources cannot run code or read files.
-- Output file names use the validated sigil name (`[A-Za-z][A-Za-z0-9_-]*`); paths are joined to the chosen output directory.
+- Output file names use the validated glyph name (`[A-Za-z][A-Za-z0-9_-]*`); paths are joined to the chosen output directory.
 - Compiled SVG contains no scripts or external references.
 
 ## 12. Conformance
@@ -270,7 +270,7 @@ A conforming v0.1 implementation:
 1. compiles all files in `examples/` with no errors;
 2. produces identical canonical JSON and fingerprints for equivalent sources (different field order, glyph sugar vs ASCII);
 3. rejects each invalid case class with the matching `GMxxx` code;
-4. produces byte-identical SVG and WAV output for the same canonical sigil on repeated runs;
+4. produces byte-identical SVG and WAV output for the same canonical glyph on repeated runs;
 5. round-trips `mote.json` through canonical validation and rendering.
 
 Version `0.1.0` is pre-1.0; incompatible grammar or rendering changes must bump the version and update this specification.

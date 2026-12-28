@@ -1,5 +1,5 @@
-// One file can hold a constellation of sigils.
-sigil dawn-seed {
+// One file can hold a constellation of glyphs.
+glyph dawn-seed {
   memory: "first light on the prayer flags before the town woke"
   emotion: hope
   colour: dawn
@@ -8,7 +8,7 @@ sigil dawn-seed {
   pulse: slow
 }
 
-sigil hush {
+glyph hush {
   memory: "the silence after the last message arrived"
   emotion: calm
   colour: dusk
@@ -17,7 +17,7 @@ sigil hush {
   pulse: still
 }
 
-sigil return {
+glyph return {
   memory: "hearing your voice after a long week"
   emotion: warmth
   colour: rose

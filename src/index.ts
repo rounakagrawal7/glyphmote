@@ -16,10 +16,10 @@ export {
 export {
   compile,
   parseDocument,
-  fingerprintSigil,
+  fingerprintGlyph,
   PULSES,
   type Pulse,
-  type Sigil,
+  type Glyph,
   type MoteDocument,
 } from "./compiler.js";
 export { renderGlyph } from "./glyph.js";

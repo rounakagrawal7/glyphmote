@@ -10,7 +10,7 @@ export type TokenKind =
   | "RBRACE"
   | "COLON"
   | "NEWLINE"
-  | "SIGIL_MARK"
+  | "GLYPH_MARK"
   | "PULSE_MARK"
   | "MEMORY_MARK"
   | "EOF";
@@ -108,7 +108,7 @@ export function lex(source: string): Token[] {
       continue;
     }
     if (ch === "⟡") {
-      push("SIGIL_MARK", ch, line, column);
+      push("GLYPH_MARK", ch, line, column);
       advance();
       continue;
     }
@@ -229,7 +229,7 @@ export function lex(source: string): Token[] {
       `unexpected character ${JSON.stringify(ch)}`,
       line,
       column,
-      "expected a sigil declaration, field, string, number or comment"
+      "expected a glyph declaration, field, string, number or comment"
     );
   }
 

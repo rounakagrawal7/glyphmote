@@ -1,5 +1,5 @@
 import { hexToRgb, mixHex } from "./colours.js";
-import type { Pulse, Sigil } from "./compiler.js";
+import type { Pulse, Glyph } from "./compiler.js";
 import { LANGUAGE_VERSION } from "./version.js";
 
 interface PulseStyle {
@@ -89,13 +89,13 @@ function sparklePath(cx: number, cy: number, radius: number, pinch = 0.24): stri
   return coords.join(" ");
 }
 
-export function renderGlyph(sigil: Sigil): string {
-  const random = mulberry32(seedFromFingerprint(sigil.fingerprint));
+export function renderGlyph(glyph: Glyph): string {
+  const random = mulberry32(seedFromFingerprint(glyph.fingerprint));
   const range = (min: number, max: number) => min + random() * (max - min);
 
   const cx = 256;
   const cy = 256;
-  const base = sigil.colourHex;
+  const base = glyph.colourHex;
   const accent = mixHex(base, "#fff7e6", range(0.3, 0.5));
   const deep = mixHex(base, "#0e1a2b", 0.45);
   const [br, bg, bb] = hexToRgb(base);
@@ -103,9 +103,9 @@ export function renderGlyph(sigil: Sigil): string {
   const lightColour = luminance > 0.6;
   const stroke = lightColour ? mixHex(base, deep, 0.42) : base;
   const accentStroke = lightColour ? mixHex(accent, deep, 0.28) : accent;
-  const intensity = Math.max(0, Math.min(1, sigil.intensity));
-  const pulse = PULSE_STYLE[sigil.pulse];
-  const toneCount = Math.min(8, Math.max(1, sigil.tone.length));
+  const intensity = Math.max(0, Math.min(1, glyph.intensity));
+  const pulse = PULSE_STYLE[glyph.pulse];
+  const toneCount = Math.min(8, Math.max(1, glyph.tone.length));
   const symmetry = Math.min(8, Math.max(3, toneCount + 2));
   const rotation = range(0, 360);
 
@@ -120,11 +120,11 @@ export function renderGlyph(sigil: Sigil): string {
   lines.push(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="glyphmote-title">`
   );
-  lines.push(`  <title id="glyphmote-title">Glyphmote sigil: ${xmlEscape(sigil.name)}</title>`);
+  lines.push(`  <title id="glyphmote-title">Glyphmote glyph: ${xmlEscape(glyph.name)}</title>`);
   lines.push(
-    `  <desc>Deterministic glyph rendered from a Glyphmote sigil (${xmlEscape(sigil.emotion)}, ${xmlEscape(sigil.colour)}, ${xmlEscape(sigil.pulse)}).</desc>`
+    `  <desc>Deterministic glyph rendered from a Glyphmote glyph (${xmlEscape(glyph.emotion)}, ${xmlEscape(glyph.colour)}, ${xmlEscape(glyph.pulse)}).</desc>`
   );
-  lines.push(`  <metadata>glyphmote ${LANGUAGE_VERSION} · ${xmlEscape(sigil.fingerprint)}</metadata>`);
+  lines.push(`  <metadata>glyphmote ${LANGUAGE_VERSION} · ${xmlEscape(glyph.fingerprint)}</metadata>`);
   lines.push(`  <defs>`);
   lines.push(`    <radialGradient id="glow" cx="50%" cy="50%" r="50%">`);
   lines.push(`      <stop offset="0%" stop-color="${base}" stop-opacity="${rounded(glowOpacity)}"/>`);

@@ -1,12 +1,12 @@
 {
   "name": "glyphmote",
   "version": "0.1.0",
-  "description": "A tiny open language for AI beings to share feelings and memories as sigils.",
+  "description": "A tiny open language for AI beings to share feelings and memories as glyphs.",
   "type": "module",
   "license": "MIT",
   "keywords": [
     "glyphmote",
-    "sigil",
+    "glyph",
     "language",
     "dsl",
     "ai",
