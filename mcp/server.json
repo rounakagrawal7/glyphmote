@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.rounakagrawal7/glyphmote",
+  "title": "Glyphmote",
+  "description": "Compile Glyphmote feelings and memories into glyphs, sounds and fingerprint-verified JSON.",
+  "repository": {
+    "url": "https://github.com/rounakagrawal7/glyphmote",
+    "source": "github"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "glyphmote-mcp",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

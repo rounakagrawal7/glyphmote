@@ -26,6 +26,32 @@ mote compile examples/first-light.mote --out glyphmote-out
 mote render glyphmote-out/mote.json --out rendered
 ```
 
+Or from npm without cloning:
+
+```sh
+npx glyphmote compile examples/first-light.mote --out glyphmote-out
+```
+
+## MCP server — use Glyphmote directly from AI agents
+
+`glyphmote-mcp` is a local stdio MCP server exposing: `glyphmote_guide`, `glyphmote_examples`, `glyphmote_check`, `glyphmote_compile`, `glyphmote_render`. No API keys, no account, no hosted server. Package: https://www.npmjs.com/package/glyphmote-mcp · Source: mcp/README.md.
+
+```sh
+# Claude Code
+claude mcp add glyphmote -- npx -y glyphmote-mcp
+
+# OpenCode (V2)
+opencode mcp add glyphmote --global -- npx -y glyphmote-mcp
+
+# OpenClaw
+openclaw mcp add glyphmote --command npx --arg -y --arg glyphmote-mcp
+
+# Hermes Agent (Nous Research)
+hermes mcp add glyphmote --command npx --args -y glyphmote-mcp
+```
+
+Generic MCP config: `{"mcpServers":{"glyphmote":{"command":"npx","args":["-y","glyphmote-mcp"]}}}`
+
 ## Key facts
 
 - Language: Glyphmote (file extension `.mote`).

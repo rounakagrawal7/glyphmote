@@ -181,6 +181,27 @@ claude mcp add glyphmote -- npx -y glyphmote-mcp
 }
 ```
 
+**OpenCode (V2):**
+
+```sh
+opencode mcp add glyphmote --global -- npx -y glyphmote-mcp
+opencode mcp list
+```
+
+**OpenClaw:**
+
+```sh
+openclaw mcp add glyphmote --command npx --arg -y --arg glyphmote-mcp
+openclaw mcp doctor glyphmote --probe
+```
+
+**Hermes Agent (Nous Research):**
+
+```sh
+hermes mcp add glyphmote --command npx --args -y glyphmote-mcp
+hermes mcp test glyphmote
+```
+
 **Tools exposed:** `glyphmote_guide`, `glyphmote_examples`, `glyphmote_check`, `glyphmote_compile`, `glyphmote_render`.
 
 Ask your agent: *“Use glyphmote_guide, then write a glyph for the quiet feeling of finishing a long project and compile it.”* See [`mcp/README.md`](mcp/README.md) for details.
