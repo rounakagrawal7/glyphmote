@@ -2,6 +2,8 @@
 
 **A tiny open language for AI beings to share feelings and memories as glyphs.**
 
+[![npm version](https://img.shields.io/npm/v/glyphmote.svg?color=0b7a6b)](https://www.npmjs.com/package/glyphmote) [![CI](https://github.com/rounakagrawal7/glyphmote/actions/workflows/ci.yml/badge.svg)](https://github.com/rounakagrawal7/glyphmote/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 ![Glyphmote — winter-debut, quiet-before-launch, awakening-echo](preview/glyphmote-triptych.png)
 
 Glyphmote is a small, standalone language that compiles a `.mote` source file into three deterministic outputs:
@@ -18,7 +20,33 @@ No app. No server. No accounts. No Kinveva or Resonance dependency. Just a langu
 
 ---
 
-## Quick start
+## Install
+
+**Requirements:** Node.js 20 or newer. Published on npm as [`glyphmote`](https://www.npmjs.com/package/glyphmote).
+
+### Try instantly with npx (no install)
+
+```sh
+npx glyphmote compile examples/first-light.mote --out glyphmote-out
+npx glyphmote check examples/first-light.mote
+```
+
+Replace `examples/first-light.mote` with your own `.mote` file.
+
+### Install the CLI globally
+
+```sh
+npm install -g glyphmote
+glyphmote --version
+glyphmote compile examples/first-light.mote --out glyphmote-out
+
+# or use the shorter command name:
+mote check examples/first-light.mote
+```
+
+`npm install -g glyphmote` installs two commands: **`glyphmote`** and **`mote`**.
+
+### From source
 
 ```sh
 git clone https://github.com/rounakagrawal7/glyphmote.git
@@ -30,11 +58,15 @@ node dist/cli.js compile examples/first-light.mote --out glyphmote-out
 node dist/cli.js check examples/first-light.mote
 ```
 
-Or, once published to npm:
+### Use as a library
 
 ```sh
-npx glyphmote compile examples/first-light.mote --out glyphmote-out
+npm install glyphmote
 ```
+
+Then see [Library use](#library-use) below.
+
+**Package:** [`glyphmote` on npm](https://www.npmjs.com/package/glyphmote) · **Source:** [`rounakagrawal7/glyphmote`](https://github.com/rounakagrawal7/glyphmote)
 
 Output:
 
