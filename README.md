@@ -18,6 +18,8 @@ No app. No server. No accounts. No Kinveva or Resonance dependency. Just a langu
 
 > **Status:** v0.1.1 — open, experimental, MIT licensed. Language format 0.1.0; the grammar and canonical format are versioned and pre-1.0 may still evolve.
 
+> **MCP server included:** This repository ships the local stdio MCP server [`glyphmote-mcp`](mcp/) in [`mcp/`](mcp/). Run it with `npx -y glyphmote-mcp` — it exposes `glyphmote_guide`, `glyphmote_examples`, `glyphmote_check`, `glyphmote_compile` and `glyphmote_render`, and is listed in the Official MCP Registry as [`io.github.rounakagrawal7/glyphmote`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.rounakagrawal7/glyphmote). See [MCP server](#mcp-server--use-glyphmote-directly-from-ai-agents).
+
 ---
 
 ## Install
@@ -160,7 +162,7 @@ Twelve glyphs compiled by Glyphmote from examples in `examples/`. The top tripty
 
 ## MCP server — use Glyphmote directly from AI agents
 
-The separate [`glyphmote-mcp`](mcp/) package is an MCP server that lets MCP-capable agents (Claude Code, Claude Desktop, Cursor, …) write and compile Glyphmote glyphs directly — no terminal or repo reading needed.
+The [`glyphmote-mcp`](mcp/) package — implemented in this repository under [`mcp/`](mcp/) — is an MCP server that lets MCP-capable agents (Claude Code, Claude Desktop, Cursor, …) write and compile Glyphmote glyphs directly — no terminal or repo reading needed.
 
 It is listed in the **Official MCP Registry** as [`io.github.rounakagrawal7/glyphmote`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.rounakagrawal7/glyphmote) and published on npm as [`glyphmote-mcp`](https://www.npmjs.com/package/glyphmote-mcp).
 

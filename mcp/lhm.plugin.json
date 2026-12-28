@@ -1,8 +1,41 @@
 {
+  "artifacts": {
+    "npm": {
+      "packageName": "glyphmote-mcp",
+      "version": "0.1.1"
+    }
+  },
   "author": "rounakagrawal7",
   "authorUrl": "https://github.com/rounakagrawal7",
+  "category": "developer",
+  "deploymentOptions": [
+    {
+      "connection": {
+        "type": "stdio",
+        "command": "npx",
+        "args": [
+          "-y",
+          "glyphmote-mcp"
+        ],
+        "configSchema": null
+      },
+      "description": "Run the local Glyphmote MCP server over stdio with npx. No API keys, no accounts.",
+      "installationDetails": {
+        "packageName": "glyphmote-mcp",
+        "runCommandExample": "npx -y glyphmote-mcp",
+        "setupSteps": [
+          "Ensure Node.js 20 or newer is installed",
+          "Add it to Claude Code: claude mcp add glyphmote -- npx -y glyphmote-mcp",
+          "Or configure your MCP client with command npx and args -y glyphmote-mcp"
+        ]
+      },
+      "installationMethod": "npm",
+      "isRecommended": true
+    }
+  ],
   "description": "MCP server for Glyphmote — compile feelings and memories into glyphs, sounds and fingerprint-verified JSON.",
   "homepage": "https://github.com/rounakagrawal7/glyphmote/tree/main/mcp#readme",
+  "icon": "https://raw.githubusercontent.com/rounakagrawal7/glyphmote/main/preview/glyphs/first-light.png",
   "identifier": "rounakagrawal7-glyphmote",
   "name": "Glyphmote MCP",
   "prompts": [],
@@ -35,8 +68,8 @@
         "type": "object",
         "properties": {
           "name": {
-            "description": "Example name (e.g. 'first-light' or 'first-light.mote'). Omit to list all examples.",
-            "type": "string"
+            "type": "string",
+            "description": "Example name (e.g. 'first-light' or 'first-light.mote'). Omit to list all examples."
           }
         },
         "$schema": "https://json-schema.org/draft/2020-12/schema"
@@ -67,17 +100,17 @@
       "inputSchema": {
         "type": "object",
         "properties": {
+          "outDir": {
+            "type": "string",
+            "description": "Optional directory to write mote.json, <name>.svg, <name>.wav and <name>.sound.json."
+          },
           "source": {
             "type": "string",
             "description": "Glyphmote .mote source, e.g. 'glyph first-light { memory: \"...\" emotion: warmth colour: amber tone: C4 E4 G4 intensity: 0.62 pulse: slow }'"
           },
-          "outDir": {
-            "description": "Optional directory to write mote.json, <name>.svg, <name>.wav and <name>.sound.json.",
-            "type": "string"
-          },
           "includeMedia": {
-            "description": "Include image (SVG) and audio (WAV) content blocks. Defaults to true.",
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Include image (SVG) and audio (WAV) content blocks. Defaults to true."
           }
         },
         "required": [
@@ -93,6 +126,10 @@
       "inputSchema": {
         "type": "object",
         "properties": {
+          "outDir": {
+            "type": "string",
+            "description": "Optional directory to write <name>.svg, <name>.wav and <name>.sound.json."
+          },
           "document": {
             "anyOf": [
               {
@@ -108,13 +145,9 @@
             ],
             "description": "Canonical mote.json as a JSON string or object."
           },
-          "outDir": {
-            "description": "Optional directory to write <name>.svg, <name>.wav and <name>.sound.json.",
-            "type": "string"
-          },
           "includeMedia": {
-            "description": "Include image (SVG) and audio (WAV) content blocks. Defaults to true.",
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Include image (SVG) and audio (WAV) content blocks. Defaults to true."
           }
         },
         "required": [
