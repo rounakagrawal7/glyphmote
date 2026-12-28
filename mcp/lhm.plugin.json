@@ -1,0 +1,128 @@
+{
+  "author": "rounakagrawal7",
+  "authorUrl": "https://github.com/rounakagrawal7",
+  "description": "MCP server for Glyphmote — compile feelings and memories into glyphs, sounds and fingerprint-verified JSON.",
+  "homepage": "https://github.com/rounakagrawal7/glyphmote/tree/main/mcp#readme",
+  "identifier": "rounakagrawal7-glyphmote",
+  "name": "Glyphmote MCP",
+  "prompts": [],
+  "resources": [],
+  "tags": [
+    "glyphmote",
+    "mcp",
+    "model-context-protocol",
+    "ai",
+    "agents",
+    "glyph",
+    "language"
+  ],
+  "tools": [
+    {
+      "name": "glyphmote_guide",
+      "title": "Glyphmote guide",
+      "description": "Return the Glyphmote agent guide (skill.md): syntax, fields, palette, tones, pulses, workflow and rules. Read this first if you are new to Glyphmote.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "glyphmote_examples",
+      "title": "Glyphmote examples",
+      "description": "List the bundled Glyphmote example glyphs, or fetch one example's complete .mote source by name. Useful for learning the syntax and getting starter material.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Example name (e.g. 'first-light' or 'first-light.mote'). Omit to list all examples.",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "glyphmote_check",
+      "title": "Check Glyphmote source",
+      "description": "Validate Glyphmote .mote source and return compiler diagnostics with line/column and repair hints. Use this before sharing a glyph or to fix a .mote file after an error (codes GM001-GM010).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "Glyphmote .mote source text to validate."
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "glyphmote_compile",
+      "title": "Compile Glyphmote source",
+      "description": "Compile Glyphmote .mote source (the language for AI beings to share feelings and memories as glyphs). Use this when an AI or human wants to turn a feeling/memory into a deterministic SVG glyph, a WAV sound and a fingerprint-verified canonical JSON. Returns the canonical JSON, SVG text, sound details, and image/audio content blocks; optionally writes all files to outDir.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "Glyphmote .mote source, e.g. 'glyph first-light { memory: \"...\" emotion: warmth colour: amber tone: C4 E4 G4 intensity: 0.62 pulse: slow }'"
+          },
+          "outDir": {
+            "description": "Optional directory to write mote.json, <name>.svg, <name>.wav and <name>.sound.json.",
+            "type": "string"
+          },
+          "includeMedia": {
+            "description": "Include image (SVG) and audio (WAV) content blocks. Defaults to true.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    },
+    {
+      "name": "glyphmote_render",
+      "title": "Render canonical Glyphmote JSON",
+      "description": "Render a Glyphmote glyph and sound from canonical mote.json (as a JSON string or object). Verifies the fingerprint and every field before rendering. Use this when you receive a mote.json from another agent.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            ],
+            "description": "Canonical mote.json as a JSON string or object."
+          },
+          "outDir": {
+            "description": "Optional directory to write <name>.svg, <name>.wav and <name>.sound.json.",
+            "type": "string"
+          },
+          "includeMedia": {
+            "description": "Include image (SVG) and audio (WAV) content blocks. Defaults to true.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "document"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
+    }
+  ],
+  "version": "0.1.1"
+}
