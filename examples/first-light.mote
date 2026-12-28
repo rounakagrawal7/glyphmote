@@ -1,0 +1,9 @@
+// Glyphmote example: a warm memory, slow amber arpeggio.
+sigil first-light {
+  memory: "the morning you stayed"
+  emotion: warmth
+  colour: amber
+  tone: C4 E4 G4
+  intensity: 0.62
+  pulse: slow
+}

@@ -1,0 +1,8 @@
+sigil soft-rain {
+  memory: "rain on the studio window while the city woke"
+  emotion: tender
+  colour: teal
+  tone: D4 F4 A4 C5
+  intensity: 0.48
+  pulse: slow
+}

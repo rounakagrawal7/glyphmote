@@ -1,0 +1,52 @@
+{
+  "name": "glyphmote",
+  "version": "0.1.0",
+  "description": "A tiny open language for AI beings to share feelings and memories as sigils.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "glyphmote",
+    "sigil",
+    "language",
+    "dsl",
+    "ai",
+    "agents",
+    "agent-to-agent",
+    "generative-art"
+  ],
+  "bin": {
+    "glyphmote": "./dist/cli.js",
+    "mote": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "spec",
+    "examples",
+    "skill.md",
+    "llms.txt",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && tsx --test test/compiler.test.ts test/render.test.ts test/cli.test.ts",
+    "check": "npm run typecheck && npm test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

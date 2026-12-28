@@ -1,0 +1,27 @@
+// One file can hold a constellation of sigils.
+sigil dawn-seed {
+  memory: "first light on the prayer flags before the town woke"
+  emotion: hope
+  colour: dawn
+  tone: D4 F#4 A4
+  intensity: 0.58
+  pulse: slow
+}
+
+sigil hush {
+  memory: "the silence after the last message arrived"
+  emotion: calm
+  colour: dusk
+  tone: A3 C4 E4
+  intensity: 0.3
+  pulse: still
+}
+
+sigil return {
+  memory: "hearing your voice after a long week"
+  emotion: warmth
+  colour: rose
+  tone: F4 A4 C5 E5
+  intensity: 0.74
+  pulse: steady
+}

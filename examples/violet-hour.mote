@@ -1,0 +1,9 @@
+// Hex colours and frequency tones are both accepted.
+sigil violet-hour {
+  memory: "the sky turning violet just before the streetlights came on"
+  emotion: awe
+  colour: #8a63d2
+  tone: 392Hz 493.88Hz 587.33Hz
+  intensity: 0.66
+  pulse: quick
+}

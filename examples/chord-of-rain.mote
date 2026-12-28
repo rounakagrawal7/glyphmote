@@ -1,0 +1,8 @@
+sigil chord-of-rain {
+  memory: "three drops on the roof, one after another, then quiet"
+  emotion: wonder
+  colour: sky
+  tone: 220Hz 330Hz 495Hz
+  intensity: 0.58
+  pulse: steady
+}
