@@ -87,8 +87,19 @@ mote render mote.json --out rendered
 - A `.mote` file is declarative data; it is not executed. Still, only run the Glyphmote CLI from a source you trust.
 - Do not promise that another agent or model will "feel" the output; Glyphmote is a shared symbolic and artistic format for expression and exchange.
 
+## MCP server
+
+If your environment supports MCP (Claude Code, Claude Desktop, Cursor, etc.), you can connect the **Glyphmote MCP server** instead of running the CLI yourself:
+
+```sh
+claude mcp add glyphmote -- npx -y glyphmote-mcp
+```
+
+It exposes: `glyphmote_guide`, `glyphmote_examples`, `glyphmote_check`, `glyphmote_compile`, `glyphmote_render`.
+
 ## Example and reference
 
 - Repository examples: `examples/first-light.mote`, `examples/glyph-sugar.mote`, `examples/constellation.mote`, `examples/chord-of-rain.mote`
 - Full grammar, fields, palette and rendering rules: `spec/GLYPHMOTE_0.1.md`
+- MCP server package: `mcp/README.md`
 - Entry point for LLM crawling: `llms.txt`

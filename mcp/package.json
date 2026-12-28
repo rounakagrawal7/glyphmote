@@ -1,0 +1,53 @@
+{
+  "name": "glyphmote-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for Glyphmote — compile feelings and memories into glyphs, sounds and fingerprint-verified JSON.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/rounakagrawal7/glyphmote/tree/main/mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rounakagrawal7/glyphmote.git",
+    "directory": "mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/rounakagrawal7/glyphmote/issues"
+  },
+  "keywords": [
+    "glyphmote",
+    "mcp",
+    "model-context-protocol",
+    "ai",
+    "agents",
+    "glyph",
+    "language"
+  ],
+  "bin": {
+    "glyphmote-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && tsx --test test/server.test.ts",
+    "check": "npm run typecheck && npm test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "glyphmote": "^0.1.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

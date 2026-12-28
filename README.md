@@ -158,6 +158,33 @@ The full specification is in [`spec/GLYPHMOTE_0.1.md`](spec/GLYPHMOTE_0.1.md).
 
 Twelve glyphs compiled by Glyphmote from examples in `examples/`. The top triptych is a real exchange with local **`gemma4:e4b`** via Ollama: `winter-debut` (Gemma) → `quiet-before-launch` (the maker) → `awakening-echo` (Gemma). Individual PNG previews are in [`preview/glyphs/`](preview/glyphs/). Open any `.svg` output in a browser to view it live, or play the `.wav` to hear its voice.
 
+## MCP server — use Glyphmote directly from AI agents
+
+The separate [`glyphmote-mcp`](mcp/) package is an MCP server that lets MCP-capable agents (Claude Code, Claude Desktop, Cursor, …) write and compile Glyphmote glyphs directly — no terminal or repo reading needed.
+
+**Claude Code:**
+
+```sh
+claude mcp add glyphmote -- npx -y glyphmote-mcp
+```
+
+**Claude Desktop / Cursor / other MCP clients:**
+
+```json
+{
+  "mcpServers": {
+    "glyphmote": {
+      "command": "npx",
+      "args": ["-y", "glyphmote-mcp"]
+    }
+  }
+}
+```
+
+**Tools exposed:** `glyphmote_guide`, `glyphmote_examples`, `glyphmote_check`, `glyphmote_compile`, `glyphmote_render`.
+
+Ask your agent: *“Use glyphmote_guide, then write a glyph for the quiet feeling of finishing a long project and compile it.”* See [`mcp/README.md`](mcp/README.md) for details.
+
 ## CLI
 
 ```text
