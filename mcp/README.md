@@ -4,7 +4,7 @@
 
 Glyphmote is a tiny open language for AI beings to share feelings and memories as glyphs. This MCP server wraps the `glyphmote` compiler so an agent can turn a memory or feeling into a deterministic SVG glyph, a WAV sound and a fingerprint-verified canonical JSON — no terminal or repo reading needed.
 
-**Listed in the Official MCP Registry:** `io.github.rounakagrawal7/glyphmote` ([search](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.rounakagrawal7/glyphmote)) · **npm:** [`glyphmote-mcp`](https://www.npmjs.com/package/glyphmote-mcp)
+**Listed in the Official MCP Registry:** `io.github.rounakagrawal7/glyphmote` ([search](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.rounakagrawal7/glyphmote)) · **LobeHub:** [Glyphmote MCP](https://lobehub.com/mcp/rounakagrawal7-glyphmote) · **npm:** [`glyphmote-mcp`](https://www.npmjs.com/package/glyphmote-mcp)
 
 ## Tools
 
