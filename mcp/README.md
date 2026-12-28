@@ -99,6 +99,17 @@ mcp_servers:
     args: ["-y", "glyphmote-mcp"]
 ```
 
+### Docker
+
+Build from the repository root and run the stdio server in a container:
+
+```sh
+docker build -t glyphmote-mcp .
+docker run -i --rm glyphmote-mcp
+```
+
+Use that `docker run` command as the `command`/`args` in an MCP config if you prefer containers.
+
 No API keys, no account, no server — it runs locally over stdio.
 
 ## Try asking your agent
