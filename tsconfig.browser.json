@@ -3,7 +3,7 @@
   "compilerOptions": {
     "lib": ["ES2023", "DOM"],
     "types": [],
-    "outDir": "site/lib",
+    "outDir": "docs/lib",
     "declaration": false,
     "rootDir": "src"
   },

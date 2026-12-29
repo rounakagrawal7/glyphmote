@@ -273,7 +273,7 @@ The shared meaning lives in the files and the glyphs — no platform holds it.
 ```sh
 npm test           # builds, then runs compiler, renderer and CLI tests
 npm run check      # typecheck + build + tests
-npm run build:site # builds the browser viewer into site/
+npm run build:site # builds the browser viewer into docs/
 ```
 
 Tests cover canonical compilation, glyph sugar equivalence, deterministic fingerprints, diagnostics, SVG/WAV determinism, canonical JSON round-trips and CLI behaviour. Every shipped example compiles. The [viewer](https://rounakagrawal7.github.io/glyphmote/) runs the same TypeScript library in the browser — including the same SHA-256 implementation — so everything it shows is compiled live from `examples/`.

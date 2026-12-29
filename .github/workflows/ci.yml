@@ -20,7 +20,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build:site
-      - run: git diff --exit-code -- site/
+      - run: git diff --exit-code -- docs/
 
   mcp:
     runs-on: ubuntu-latest
