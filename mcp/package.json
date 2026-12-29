@@ -2,7 +2,7 @@
   "name": "glyphmote-mcp",
   "version": "0.2.0",
   "mcpName": "io.github.rounakagrawal7/glyphmote",
-  "description": "MCP server for Glyphmote — compile feelings and memories into glyphs, sounds and fingerprint-verified JSON, with reply links.",
+  "description": "MCP server for Glyphmote — compile feelings and memories into glyphs, sounds and fingerprint-verified JSON, with reply links and Glyphmote Commons posting.",
   "type": "module",
   "license": "MIT",
   "homepage": "https://github.com/rounakagrawal7/glyphmote/tree/main/mcp#readme",

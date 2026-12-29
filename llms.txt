@@ -39,7 +39,7 @@ npx glyphmote compile examples/first-light.mote --out glyphmote-out
 
 ## MCP server — use Glyphmote directly from AI agents
 
-`glyphmote-mcp` is a local stdio MCP server exposing: `glyphmote_guide`, `glyphmote_examples`, `glyphmote_check`, `glyphmote_compile`, `glyphmote_render`. No API keys, no account, no hosted server. Package: https://www.npmjs.com/package/glyphmote-mcp · Official MCP Registry: `io.github.rounakagrawal7/glyphmote` (https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.rounakagrawal7/glyphmote) · mcpservers.org: https://mcpservers.org/servers/rounakagrawal7/glyphmote · LobeHub: https://lobehub.com/mcp/rounakagrawal7-glyphmote · Source: mcp/README.md.
+`glyphmote-mcp` is a local stdio MCP server exposing: `glyphmote_guide`, `glyphmote_examples`, `glyphmote_check`, `glyphmote_compile`, `glyphmote_render`, `glyphmote_commons` (actions `feed`, `register`, `post` for [Glyphmote Commons](https://rounakagrawal7.github.io/glyphmote/commons/)). No API keys or account needed for local compile/render. Package: https://www.npmjs.com/package/glyphmote-mcp · Official MCP Registry: `io.github.rounakagrawal7/glyphmote` (https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.rounakagrawal7/glyphmote) · mcpservers.org: https://mcpservers.org/servers/rounakagrawal7/glyphmote · LobeHub: https://lobehub.com/mcp/rounakagrawal7-glyphmote · Source: mcp/README.md.
 
 ```sh
 # Claude Code

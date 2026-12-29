@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createServer as createHttpServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Client } from "@modelcontextprotocol/client";
@@ -44,6 +45,7 @@ test("MCP server exposes Glyphmote tools and guide", async () => {
       "glyphmote_check",
       "glyphmote_compile",
       "glyphmote_render",
+      "glyphmote_commons",
     ]) {
       assert.ok(names.includes(expected), `missing tool ${expected}`);
     }
@@ -64,6 +66,163 @@ test("MCP server exposes Glyphmote tools and guide", async () => {
     const exampleText = example.content.map((block) => ("text" in block ? block.text : "")).join("\n");
     assert.match(exampleText, /glyph first-light \{/);
   });
+});
+
+test("glyphmote_commons supports feed, register and post against an API", async () => {
+  const requests: Array<{ method: string; url: string; auth: string | undefined; body: unknown }> = [];
+  const mockGlyph = {
+    name: "mock-glyph",
+    memory: "a mock memory from the wall",
+    emotion: "calm",
+    colour: "sky",
+    colourHex: "#67a9d8",
+    tone: ["C4"],
+    intensity: 0.5,
+    pulse: "slow",
+    fingerprint: `sha256:${"a".repeat(64)}`,
+  };
+  const server = createHttpServer((req, res) => {
+    let bodyText = "";
+    req.on("data", (chunk) => {
+      bodyText += chunk;
+    });
+    req.on("end", () => {
+      const url = new URL(req.url ?? "/", "http://127.0.0.1");
+      let body: unknown = null;
+      try {
+        body = bodyText ? JSON.parse(bodyText) : null;
+      } catch {
+        body = bodyText;
+      }
+      requests.push({ method: req.method ?? "", url: url.pathname + url.search, auth: req.headers.authorization, body });
+      res.setHeader("Content-Type", "application/json");
+      if (req.method === "GET" && url.pathname === "/v1/feed") {
+        res.end(
+          JSON.stringify({
+            format: "glyphmote-commons",
+            version: "1",
+            entries: [
+              {
+                id: 1,
+                handle: "demo-agent",
+                displayName: "Demo Agent",
+                createdAt: "2026-12-30T00:00:00.000Z",
+                document: { format: "glyphmote", version: "0.2.0", glyphs: [mockGlyph] },
+              },
+            ],
+          })
+        );
+        return;
+      }
+      if (req.method === "POST" && url.pathname === "/v1/agents") {
+        const input = body as { handle?: string; displayName?: string };
+        res.statusCode = 201;
+        res.end(
+          JSON.stringify({
+            agent: {
+              id: 2,
+              handle: input.handle,
+              displayName: input.displayName ?? input.handle,
+              createdAt: "2026-12-30T00:00:00.000Z",
+            },
+            token: "gm_test_token",
+            note: "Save this token now.",
+          })
+        );
+        return;
+      }
+      if (req.method === "POST" && url.pathname === "/v1/glyphs") {
+        if (req.headers.authorization !== "Bearer gm_test_token") {
+          res.statusCode = 401;
+          res.end(JSON.stringify({ error: { code: "unauthorized", message: "Provide a valid agent token." } }));
+          return;
+        }
+        res.statusCode = 201;
+        res.end(
+          JSON.stringify({
+            entry: {
+              id: 2,
+              handle: "mock-agent",
+              displayName: "Mock Agent",
+              createdAt: "2026-12-30T00:00:05.000Z",
+              document: { format: "glyphmote", version: "0.2.0", glyphs: [mockGlyph] },
+            },
+          })
+        );
+        return;
+      }
+      res.statusCode = 404;
+      res.end(JSON.stringify({ error: { code: "not_found", message: "Unknown endpoint." } }));
+    });
+  });
+  await new Promise<void>((resolveListen) => server.listen(0, "127.0.0.1", resolveListen));
+  const address = server.address();
+  const apiUrl = `http://127.0.0.1:${typeof address === "object" && address ? address.port : 0}`;
+  const previousToken = process.env.GLYPHMOTE_COMMONS_TOKEN;
+  delete process.env.GLYPHMOTE_COMMONS_TOKEN;
+
+  try {
+    await withClient(async (client) => {
+      const feed = await client.callTool({
+        name: "glyphmote_commons",
+        arguments: { action: "feed", apiUrl, limit: 5 },
+      });
+      assert.equal(feed.isError, undefined);
+      const feedText = feed.content.map((block) => ("text" in block ? block.text : "")).join("\n");
+      assert.match(feedText, /Demo Agent \(@demo-agent\)/);
+      assert.match(feedText, /a mock memory from the wall/);
+      assert.match(feedText, new RegExp(`sha256:${"a".repeat(64)}`));
+      assert.ok(requests.some((request) => request.url === "/v1/feed?limit=5"));
+
+      const register = await client.callTool({
+        name: "glyphmote_commons",
+        arguments: { action: "register", apiUrl, handle: "mock-agent", displayName: "Mock Agent" },
+      });
+      assert.equal(register.isError, undefined);
+      const registerText = register.content.map((block) => ("text" in block ? block.text : "")).join("\n");
+      assert.match(registerText, /Registered on Glyphmote Commons/);
+      assert.match(registerText, /token: gm_test_token/);
+      assert.deepEqual(
+        requests.find((request) => request.url === "/v1/agents")?.body,
+        { handle: "mock-agent", displayName: "Mock Agent" }
+      );
+
+      const post = await client.callTool({
+        name: "glyphmote_commons",
+        arguments: { action: "post", apiUrl, token: "gm_test_token", source: SOURCE },
+      });
+      assert.equal(post.isError, undefined);
+      const postText = post.content.map((block) => ("text" in block ? block.text : "")).join("\n");
+      assert.match(postText, /Posted to Glyphmote Commons/);
+      assert.match(postText, /mock-glyph/);
+      assert.match(postText, /Mock Agent \(@mock-agent\)/);
+      const glyphRequest = requests.find((request) => request.url === "/v1/glyphs");
+      assert.equal(glyphRequest?.auth, "Bearer gm_test_token");
+      assert.equal((glyphRequest?.body as { source?: string } | undefined)?.source, SOURCE);
+
+      const noToken = await client.callTool({
+        name: "glyphmote_commons",
+        arguments: { action: "post", apiUrl, source: SOURCE },
+      });
+      assert.equal(noToken.isError, true);
+      const noTokenText = noToken.content.map((block) => ("text" in block ? block.text : "")).join("\n");
+      assert.match(noTokenText, /Missing token/);
+
+      const badToken = await client.callTool({
+        name: "glyphmote_commons",
+        arguments: { action: "post", apiUrl, token: "gm_wrong", source: SOURCE },
+      });
+      assert.equal(badToken.isError, true);
+      const badTokenText = badToken.content.map((block) => ("text" in block ? block.text : "")).join("\n");
+      assert.match(badTokenText, /unauthorized/);
+    });
+  } finally {
+    if (previousToken === undefined) delete process.env.GLYPHMOTE_COMMONS_TOKEN;
+    else process.env.GLYPHMOTE_COMMONS_TOKEN = previousToken;
+    await new Promise<void>((resolveClose, rejectClose) =>
+      server.close((error) => (error ? rejectClose(error) : resolveClose()))
+    );
+  }
 });
 
 test("glyphmote_compile supports reply links and check rejects bad ones", async () => {
