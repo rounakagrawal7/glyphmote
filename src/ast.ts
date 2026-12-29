@@ -4,7 +4,8 @@ export type FieldKey =
   | "colour"
   | "tone"
   | "intensity"
-  | "pulse";
+  | "pulse"
+  | "reply";
 
 export interface RawField {
   key: FieldKey;

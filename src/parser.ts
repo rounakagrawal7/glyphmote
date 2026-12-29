@@ -10,6 +10,7 @@ const FIELD_KEYS: readonly FieldKey[] = [
   "tone",
   "intensity",
   "pulse",
+  "reply",
 ];
 
 function isFieldKey(value: string): value is FieldKey {
@@ -26,6 +27,8 @@ function describe(token: Token): string {
       return "string";
     case "NUMBER":
       return `number '${token.value}'`;
+    case "FINGERPRINT":
+      return `fingerprint '${token.value}'`;
     case "IDENT":
       return `'${token.value}'`;
     default:
@@ -161,7 +164,7 @@ class Parser {
           `unknown field '${keyToken.value}'`,
           keyToken.line,
           keyToken.column,
-          "valid fields: memory, emotion, colour, tone, intensity, pulse"
+          "valid fields: memory, emotion, colour, tone, intensity, pulse, reply"
         );
       }
       key = candidate;
@@ -185,7 +188,7 @@ class Parser {
         `expected a field name — found ${describe(keyToken)}`,
         keyToken.line,
         keyToken.column,
-        "use memory, emotion, colour, tone, intensity or pulse"
+        "use memory, emotion, colour, tone, intensity, pulse or reply"
       );
     }
 
@@ -250,6 +253,20 @@ class Parser {
           "example: pulse: slow"
         );
         value = pulseToken.value;
+        break;
+      }
+      case "reply": {
+        if (this.at("FINGERPRINT") || this.at("STRING")) {
+          value = this.next().value;
+        } else {
+          fail(
+            "GM007",
+            `reply must be a sha256 fingerprint — found ${describe(valueToken)}`,
+            valueToken.line,
+            valueToken.column,
+            "example: reply: sha256:<64 hex characters> (use the fingerprint of the glyph you are replying to)"
+          );
+        }
         break;
       }
     }

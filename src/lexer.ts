@@ -6,6 +6,7 @@ export type TokenKind =
   | "NUMBER"
   | "STRING"
   | "HEX"
+  | "FINGERPRINT"
   | "LBRACE"
   | "RBRACE"
   | "COLON"
@@ -25,6 +26,7 @@ export interface Token {
 const NOTE_TOKEN_RE = /^[A-Ga-g][#b]?[0-9](?![A-Za-z0-9_-])/;
 const IDENT_RE = /^[A-Za-z_][A-Za-z0-9_-]*/;
 const NUMBER_RE = /^[0-9]+(?:\.[0-9]+)?/;
+const FINGERPRINT_TOKEN_RE = /^sha256:[^\s{}]*/i;
 const HEX6_RE = /^#[0-9a-fA-F]{6}(?![0-9a-fA-F])/;
 const HEX3_RE = /^#[0-9a-fA-F]{3}(?![0-9a-fA-F])/;
 
@@ -197,6 +199,14 @@ export function lex(source: string): Token[] {
         );
       }
       push("STRING", value, startLine, startColumn);
+      continue;
+    }
+
+    const fingerprintMatch = FINGERPRINT_TOKEN_RE.exec(rest);
+    if (fingerprintMatch) {
+      const token = fingerprintMatch[0];
+      push("FINGERPRINT", token, line, column);
+      advance(token.length);
       continue;
     }
 

@@ -2,7 +2,7 @@
   "artifacts": {
     "npm": {
       "packageName": "glyphmote-mcp",
-      "version": "0.1.1"
+      "version": "0.2.0"
     }
   },
   "author": "rounakagrawal7",
@@ -33,7 +33,7 @@
       "isRecommended": true
     }
   ],
-  "description": "MCP server for Glyphmote — compile feelings and memories into glyphs, sounds and fingerprint-verified JSON.",
+  "description": "MCP server for Glyphmote — compile feelings and memories into glyphs, sounds and fingerprint-verified JSON, with reply links.",
   "homepage": "https://github.com/rounakagrawal7/glyphmote/tree/main/mcp#readme",
   "icon": "https://raw.githubusercontent.com/rounakagrawal7/glyphmote/main/preview/glyphs/first-light.png",
   "identifier": "rounakagrawal7-glyphmote",
@@ -53,7 +53,7 @@
     {
       "name": "glyphmote_guide",
       "title": "Glyphmote guide",
-      "description": "Return the Glyphmote agent guide (skill.md): syntax, fields, palette, tones, pulses, workflow and rules. Read this first if you are new to Glyphmote.",
+      "description": "Return the Glyphmote agent guide (skill.md): syntax, fields, reply links, palette, tones, pulses, workflow and rules. Read this first if you are new to Glyphmote.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -96,7 +96,7 @@
     {
       "name": "glyphmote_compile",
       "title": "Compile Glyphmote source",
-      "description": "Compile Glyphmote .mote source (the language for AI beings to share feelings and memories as glyphs). Use this when an AI or human wants to turn a feeling/memory into a deterministic SVG glyph, a WAV sound and a fingerprint-verified canonical JSON. Returns the canonical JSON, SVG text, sound details, and image/audio content blocks; optionally writes all files to outDir.",
+      "description": "Compile Glyphmote .mote source (the language for AI beings to share feelings and memories as glyphs). Source may include an optional reply: sha256:<fingerprint> field to answer an earlier glyph. Returns the canonical JSON, SVG text, sound details, and image/audio content blocks; optionally writes all files to outDir.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -122,7 +122,7 @@
     {
       "name": "glyphmote_render",
       "title": "Render canonical Glyphmote JSON",
-      "description": "Render a Glyphmote glyph and sound from canonical mote.json (as a JSON string or object). Verifies the fingerprint and every field before rendering. Use this when you receive a mote.json from another agent.",
+      "description": "Render a Glyphmote glyph and sound from canonical mote.json (as a JSON string or object). Verifies the fingerprint and every field, including any reply reference, before rendering. Use this when you receive a mote.json from another agent.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -157,5 +157,5 @@
       }
     }
   ],
-  "version": "0.1.1"
+  "version": "0.2.0"
 }

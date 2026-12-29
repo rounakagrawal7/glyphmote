@@ -2,7 +2,8 @@ import { PALETTE_NAMES, resolveColour } from "./colours.js";
 import { sha256Fingerprint } from "./canonical.js";
 import { fail, GlyphmoteError } from "./errors.js";
 import { parseSource } from "./parser.js";
-import { FORMAT_NAME, LANGUAGE_VERSION } from "./version.js";
+import { normaliseReply } from "./reply.js";
+import { FORMAT_NAME, LANGUAGE_VERSION, SUPPORTED_LANGUAGE_VERSIONS } from "./version.js";
 export const PULSES = ["still", "slow", "steady", "quick"];
 const REQUIRED_FIELDS = [
     "memory",
@@ -15,7 +16,7 @@ const MAX_MEMORY_LENGTH = 500;
 const MAX_EMOTION_LENGTH = 80;
 const MAX_NAME_LENGTH = 64;
 function glyphContent(glyph) {
-    return {
+    const content = {
         name: glyph.name,
         memory: glyph.memory,
         emotion: glyph.emotion,
@@ -25,6 +26,9 @@ function glyphContent(glyph) {
         intensity: glyph.intensity,
         pulse: glyph.pulse,
     };
+    if (glyph.reply !== undefined)
+        content.reply = glyph.reply;
+    return content;
 }
 export function fingerprintGlyph(glyph) {
     return sha256Fingerprint(glyphContent(glyph));
@@ -254,6 +258,37 @@ export function compile(source) {
                 pulse = value.toLowerCase();
             }
         }
+        const replyField = fields.get("reply");
+        let reply;
+        if (replyField) {
+            const value = replyField.value;
+            if (typeof value !== "string") {
+                diagnostics.push({
+                    code: "GM007",
+                    message: "reply must be a sha256 fingerprint",
+                    line: replyField.line,
+                    column: replyField.column,
+                    hint: "example: reply: sha256:<64 hex characters>",
+                });
+                glyphValid = false;
+            }
+            else {
+                const normalised = normaliseReply(value);
+                if (!normalised) {
+                    diagnostics.push({
+                        code: "GM007",
+                        message: `invalid reply fingerprint '${value}'`,
+                        line: replyField.line,
+                        column: replyField.column,
+                        hint: "use a full sha256 fingerprint from another glyph's mote.json: reply: sha256:<64 hex characters>",
+                    });
+                    glyphValid = false;
+                }
+                else {
+                    reply = normalised;
+                }
+            }
+        }
         if (glyphValid) {
             const content = {
                 name: declaration.name,
@@ -265,6 +300,8 @@ export function compile(source) {
                 intensity,
                 pulse,
             };
+            if (reply !== undefined)
+                content.reply = reply;
             glyphs.push({ ...content, fingerprint: fingerprintGlyph(content) });
         }
     }
@@ -300,9 +337,10 @@ export function parseDocument(input) {
     if (typeof doc.version !== "string") {
         documentFail("canonical document version must be a string");
     }
-    if (doc.version !== LANGUAGE_VERSION) {
-        documentFail(`unsupported Glyphmote version '${doc.version}'`, `this compiler supports ${LANGUAGE_VERSION}`);
+    if (!SUPPORTED_LANGUAGE_VERSIONS.includes(doc.version)) {
+        documentFail(`unsupported Glyphmote version '${doc.version}'`, `this compiler supports ${SUPPORTED_LANGUAGE_VERSIONS.join(" and ")}`);
     }
+    const documentVersion = doc.version;
     if (!Array.isArray(doc.glyphs) || doc.glyphs.length === 0) {
         documentFail("canonical document must contain a non-empty 'glyphs' array");
     }
@@ -354,6 +392,20 @@ export function parseDocument(input) {
         if (!PULSES.includes(pulseRaw)) {
             documentFail(`${path}.pulse must be one of: still, slow, steady, quick`);
         }
+        let reply;
+        if (raw.reply !== undefined) {
+            if (documentVersion === "0.1.0") {
+                documentFail(`${path}.reply is only supported in Glyphmote canonical version 0.2.0`);
+            }
+            if (typeof raw.reply !== "string") {
+                documentFail(`${path}.reply must be a string`);
+            }
+            const normalised = normaliseReply(raw.reply);
+            if (!normalised) {
+                documentFail(`${path}.reply must be a sha256 fingerprint`);
+            }
+            reply = normalised;
+        }
         const content = {
             name,
             memory,
@@ -364,6 +416,8 @@ export function parseDocument(input) {
             intensity: Math.round(intensity * 10000) / 10000,
             pulse: pulseRaw,
         };
+        if (reply !== undefined)
+            content.reply = reply;
         const expected = fingerprintGlyph(content);
         const provided = raw.fingerprint;
         if (typeof provided !== "string") {
@@ -376,7 +430,7 @@ export function parseDocument(input) {
     });
     return {
         format: FORMAT_NAME,
-        version: LANGUAGE_VERSION,
+        version: documentVersion,
         glyphs,
     };
 }

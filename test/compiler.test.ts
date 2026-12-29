@@ -9,6 +9,7 @@ import {
   LANGUAGE_VERSION,
   parseDocument,
   sha256Hex,
+  verifyThread,
   type MoteDocument,
 } from "../src/index.js";
 
@@ -165,6 +166,147 @@ test("sha256Hex is a standards-compliant, UTF-8-safe SHA-256", () => {
     compile(FIRST_LIGHT).glyphs[0]!.fingerprint,
     "sha256:43be5db5af0d1127d1f60169f8f11b13342e4a21fe316be17ff05a1cf159e9df"
   );
+});
+
+function replySource(parentFingerprint: string, quote = false): string {
+  const value = quote ? `"${parentFingerprint.toUpperCase()}"` : parentFingerprint;
+  return `glyph first-reply {
+  memory: "the morning you stayed, remembered again"
+  emotion: warmth
+  colour: dawn
+  tone: C4 E4 G4 C5
+  intensity: 0.7
+  pulse: steady
+  reply: ${value}
+}
+`;
+}
+
+const FIRST_LIGHT_REPLY_BASE = `glyph first-reply {
+  memory: "the morning you stayed, remembered again"
+  emotion: warmth
+  colour: dawn
+  tone: C4 E4 G4 C5
+  intensity: 0.7
+  pulse: steady
+}
+`;
+
+test("reply links to a parent fingerprint and is part of the fingerprint", () => {
+  const parent = compile(FIRST_LIGHT).glyphs[0]!;
+  const replyDocument = compile(replySource(parent.fingerprint));
+  assert.equal(replyDocument.version, LANGUAGE_VERSION);
+  const reply = replyDocument.glyphs[0]!;
+  assert.equal(reply.reply, parent.fingerprint);
+  assert.deepEqual(Object.keys(reply), [
+    "name",
+    "memory",
+    "emotion",
+    "colour",
+    "colourHex",
+    "tone",
+    "intensity",
+    "pulse",
+    "reply",
+    "fingerprint",
+  ]);
+  assert.notEqual(reply.fingerprint, compile(FIRST_LIGHT_REPLY_BASE).glyphs[0]!.fingerprint);
+  assert.deepEqual(parseDocument(JSON.stringify(replyDocument)), replyDocument);
+
+  const quoted = compile(replySource(parent.fingerprint, true));
+  assert.equal(quoted.glyphs[0]!.reply, parent.fingerprint);
+  assert.equal(quoted.glyphs[0]!.fingerprint, reply.fingerprint);
+});
+
+test("invalid reply values produce GM007 diagnostics", () => {
+  const parent = compile(FIRST_LIGHT).glyphs[0]!;
+  const badFingerprint = expectError(
+    FIRST_LIGHT.replace("  pulse: slow\n}", `  pulse: slow\n  reply: sha256:abc\n}`)
+  );
+  assert.deepEqual(codes(badFingerprint), ["GM007"]);
+  assert.match(badFingerprint.diagnostics[0]!.message, /invalid reply fingerprint/);
+
+  const notAFingerprint = expectError(
+    FIRST_LIGHT.replace("  pulse: slow\n}", "  pulse: slow\n  reply: not-a-fingerprint\n}")
+  );
+  assert.deepEqual(codes(notAFingerprint), ["GM007"]);
+
+  const duplicate = expectError(
+    FIRST_LIGHT.replace(
+      "  pulse: slow\n}",
+      `  pulse: slow\n  reply: ${parent.fingerprint}\n  reply: ${parent.fingerprint}\n}`
+    )
+  );
+  assert.deepEqual(codes(duplicate), ["GM004"]);
+});
+
+test("canonical 0.1.0 documents remain readable; reply requires 0.2.0", () => {
+  const parent = compile(FIRST_LIGHT).glyphs[0]!;
+  const oldDocument = { format: "glyphmote", version: "0.1.0", glyphs: [parent] };
+  const parsed = parseDocument(JSON.stringify(oldDocument));
+  assert.equal(parsed.version, "0.1.0");
+  assert.deepEqual(parsed.glyphs, [parent]);
+
+  const reply = compile(replySource(parent.fingerprint)).glyphs[0]!;
+  const oldWithReply = { format: "glyphmote", version: "0.1.0", glyphs: [reply] };
+  assert.throws(() => parseDocument(JSON.stringify(oldWithReply)), (error: unknown) => {
+    assert.ok(error instanceof GlyphmoteError);
+    assert.deepEqual(codes(error), ["GM009"]);
+    assert.match(error.diagnostics[0]!.message, /reply is only supported/);
+    return true;
+  });
+
+  const tampered = JSON.parse(JSON.stringify(compile(replySource(parent.fingerprint)))) as MoteDocument;
+  tampered.glyphs[0]!.reply = `sha256:${"0".repeat(64)}`;
+  assert.throws(() => parseDocument(tampered), (error: unknown) => {
+    assert.ok(error instanceof GlyphmoteError);
+    assert.deepEqual(codes(error), ["GM009"]);
+    return true;
+  });
+});
+
+test("shipped exchange and reply-thread examples verify as threads", () => {
+  const readExample = (file: string) =>
+    compile(readFileSync(join(process.cwd(), "examples", file), "utf8"));
+  const exchange = verifyThread([
+    readExample("gemma-winter-debut.mote"),
+    readExample("quiet-before-launch.mote"),
+    readExample("gemma-awakening-echo.mote"),
+  ]);
+  assert.equal(exchange.glyphs, 3);
+  assert.equal(exchange.links.length, 2);
+  assert.equal(exchange.missing.length, 0);
+  assert.equal(exchange.links[0]!.glyph, "quiet-before-launch");
+  assert.equal(exchange.links[0]!.parent, "winter-debut");
+  assert.equal(exchange.links[1]!.glyph, "awakening-echo");
+  assert.equal(exchange.links[1]!.parent, "quiet-before-launch");
+
+  const thread = verifyThread([readExample("reply-thread.mote")]);
+  assert.equal(thread.glyphs, 2);
+  assert.equal(thread.links.length, 1);
+  assert.equal(thread.links[0]!.parent, "thread-root");
+  assert.equal(thread.missing.length, 0);
+});
+
+test("verifyThread resolves reply links and reports missing parents", () => {
+  const parentDocument = compile(FIRST_LIGHT);
+  const parent = parentDocument.glyphs[0]!;
+  const replyDocument = compile(replySource(parent.fingerprint));
+  const reply = replyDocument.glyphs[0]!;
+
+  const complete = verifyThread([parentDocument, replyDocument]);
+  assert.equal(complete.glyphs, 2);
+  assert.equal(complete.links.length, 1);
+  assert.equal(complete.links[0]!.parent, "first-light");
+  assert.equal(complete.links[0]!.glyph, "first-reply");
+  assert.equal(complete.missing.length, 0);
+  assert.deepEqual(complete.roots, [{ name: "first-light", fingerprint: parent.fingerprint }]);
+
+  const missing = verifyThread([replyDocument]);
+  assert.equal(missing.missing.length, 1);
+  assert.equal(missing.missing[0]!.parent, null);
+  assert.equal(missing.missing[0]!.reply, parent.fingerprint);
+  assert.notEqual(reply.fingerprint, parent.fingerprint);
 });
 
 test("fingerprint changes when meaning changes", () => {

@@ -691,6 +691,67 @@ button {
   flex: 0 0 auto;
 }
 
+.reply-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 163, 61, 0.24);
+  background: rgba(232, 163, 61, 0.07);
+  font-size: 0.71rem;
+}
+
+.reply-arrow {
+  color: var(--amber);
+  font-size: 0.86rem;
+  line-height: 1;
+}
+
+.reply-label {
+  color: var(--faint);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.reply-link {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--amber-soft);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-align: left;
+  text-decoration: underline dotted rgba(242, 199, 160, 0.45);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.reply-link:hover {
+  color: var(--cream);
+}
+
+.glyph-card.is-reply-flash {
+  animation: reply-flash 1.6s ease;
+}
+
+@keyframes reply-flash {
+  0%,
+  100% {
+    box-shadow: 0 24px 60px -38px var(--glyph-colour, #e8a33d);
+  }
+  30% {
+    box-shadow:
+      0 0 0 2px var(--amber),
+      0 0 60px -10px var(--amber);
+  }
+}
+
 .glyph-card .fp-row {
   padding: 7px 9px;
 }
@@ -995,6 +1056,20 @@ button {
   font-size: 0.75rem;
   line-height: 1.55;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.verify-notes {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--amber-soft);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.verify-notes code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
   overflow-wrap: anywhere;
 }
 

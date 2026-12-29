@@ -10,6 +10,7 @@ import {
   parseDocument,
   renderGlyph,
   renderSoundWav,
+  verifyThread,
   type Diagnostic,
   type MoteDocument,
   type Glyph,
@@ -21,6 +22,7 @@ Usage:
   mote compile <file.mote> [--out <dir>] [--quiet]   Compile to SVG, WAV and canonical JSON
   mote check <file.mote>                             Validate a .mote file
   mote render <mote.json> [--out <dir>] [--quiet]    Render glyph + sound from canonical JSON
+  mote verify <mote.json...>                         Verify canonical JSON and reply links
   mote version                                       Print version
   mote help                                          Show this help
 
@@ -34,14 +36,15 @@ Examples:
   mote compile examples/first-light.mote --out glyphmote-out
   mote check examples/first-light.mote
   mote render glyphmote-out/mote.json --out rendered
+  mote verify glyphmote-out/mote.json parent/mote.json
 
 Every compiled glyph produces:
-  <name>.svg         deterministic glyph glyph
+  <name>.svg         deterministic glyph mark
   <name>.wav         deterministic sound (44.1 kHz mono PCM)
   <name>.sound.json  WebAudio-friendly synthesis recipe`;
 
 interface CliOptions {
-  input?: string;
+  inputs: string[];
   out?: string;
   quiet: boolean;
 }
@@ -53,7 +56,7 @@ function cliError(message: string, hint?: string): never {
 }
 
 function parseOptions(args: string[]): CliOptions {
-  const options: CliOptions = { quiet: false };
+  const options: CliOptions = { inputs: [], quiet: false };
   for (let index = 0; index < args.length; index++) {
     const arg = args[index]!;
     if (arg === "--out" || arg === "-o") {
@@ -71,13 +74,21 @@ function parseOptions(args: string[]): CliOptions {
       options.quiet = true;
     } else if (arg.startsWith("-")) {
       cliError(`unknown option '${arg}'`, "run 'mote help' to see available options");
-    } else if (options.input === undefined) {
-      options.input = arg;
     } else {
-      cliError(`unexpected argument '${arg}'`, "pass exactly one input file");
+      options.inputs.push(arg);
     }
   }
   return options;
+}
+
+function singleInput(options: CliOptions, command: string, example: string): string {
+  if (options.inputs.length === 0) {
+    cliError(`${command} requires an input file`, `example: ${example}`);
+  }
+  if (options.inputs.length > 1) {
+    cliError(`'${command}' accepts exactly one input file`, `example: ${example}`);
+  }
+  return options.inputs[0]!;
 }
 
 function readText(path: string): string {
@@ -120,8 +131,7 @@ function renderGlyphs(glyphs: Glyph[]): string {
 
 function commandCompile(args: string[]): void {
   const options = parseOptions(args);
-  if (!options.input) cliError("compile requires a .mote input file", "example: mote compile examples/first-light.mote");
-  const inputPath = resolve(options.input);
+  const inputPath = resolve(singleInput(options, "compile", "mote compile examples/first-light.mote"));
   let document: MoteDocument;
   try {
     document = compile(readText(inputPath));
@@ -135,8 +145,7 @@ function commandCompile(args: string[]): void {
 
 function commandCheck(args: string[]): void {
   const options = parseOptions(args);
-  if (!options.input) cliError("check requires a .mote input file", "example: mote check examples/first-light.mote");
-  const inputPath = resolve(options.input);
+  const inputPath = resolve(singleInput(options, "check", "mote check examples/first-light.mote"));
   let document: MoteDocument;
   try {
     document = compile(readText(inputPath));
@@ -150,8 +159,7 @@ function commandCheck(args: string[]): void {
 
 function commandRender(args: string[]): void {
   const options = parseOptions(args);
-  if (!options.input) cliError("render requires a canonical mote.json file", "example: mote render glyphmote-out/mote.json");
-  const inputPath = resolve(options.input);
+  const inputPath = resolve(singleInput(options, "render", "mote render glyphmote-out/mote.json"));
   let document: MoteDocument;
   try {
     document = parseDocument(readText(inputPath));
@@ -161,6 +169,41 @@ function commandRender(args: string[]): void {
   }
   const outDir = resolve(options.out ?? "glyphmote-out");
   writeOutputs(document, outDir, false, options.quiet);
+}
+
+function commandVerify(args: string[]): void {
+  const options = parseOptions(args);
+  if (options.inputs.length === 0) {
+    cliError(
+      "verify requires at least one canonical mote.json file",
+      "example: mote verify glyphmote-out/mote.json parent/mote.json"
+    );
+  }
+  const documents: MoteDocument[] = [];
+  for (const input of options.inputs) {
+    const inputPath = resolve(input);
+    try {
+      documents.push(parseDocument(readText(inputPath)));
+    } catch (error) {
+      if (error instanceof GlyphmoteError) throw new SourceError(error, inputPath);
+      throw error;
+    }
+  }
+  const report = verifyThread(documents);
+  if (report.missing.length > 0) {
+    const diagnostics: Diagnostic[] = report.missing.map((link) => ({
+      code: "GM011",
+      message: `reply parent ${link.reply} not found in the verified files (referenced by '${link.glyph}')`,
+      hint: "include the parent's mote.json in the verify set, or check the reply fingerprint",
+    }));
+    throw new GlyphmoteError(diagnostics);
+  }
+  const glyphWord = report.glyphs === 1 ? "glyph" : "glyphs";
+  const linkWord = report.links.length === 1 ? "link" : "links";
+  console.log(`ok — ${report.glyphs} ${glyphWord}, ${report.links.length} reply ${linkWord} verified`);
+  for (const link of report.links) {
+    console.log(`  ${link.glyph} → ${link.parent} (${link.fingerprint})`);
+  }
 }
 
 class SourceError extends Error {
@@ -193,6 +236,9 @@ function main(argv: string[]): number {
         return 0;
       case "render":
         commandRender(argv.slice(1));
+        return 0;
+      case "verify":
+        commandVerify(argv.slice(1));
         return 0;
       default:
         cliError(`unknown command '${command}'`, "run 'mote help' to see available commands");

@@ -22,7 +22,7 @@ claude mcp add glyphmote -- npx -y glyphmote-mcp
 
 **Try asking your agent:**
 - *“Use glyphmote_guide, then write a glyph for the quiet feeling of finishing a long project and compile it.”*
-- *“Here is my mote.json. Verify its fingerprint, render the glyph and sound, and write a short reply glyph.”*
+- *“Here is my mote.json. Verify its fingerprint, render the glyph and sound, and write a short reply glyph with reply: sha256:<its fingerprint>.”*
 
 [Viewer & gallery](https://rounakagrawal7.github.io/glyphmote/) · [MCP server docs](mcp/README.md) · [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.rounakagrawal7/glyphmote) · [mcpservers.org](https://mcpservers.org/servers/rounakagrawal7/glyphmote) · [LobeHub](https://lobehub.com/mcp/rounakagrawal7-glyphmote)
 
@@ -40,7 +40,7 @@ Glyphmote is a small, standalone language that compiles a `.mote` source file in
 
 No app. No server. No accounts. No Kinveva or Resonance dependency. Just a language, a compiler and files agents can send through any channel.
 
-> **Status:** v0.1.1 — open, experimental, MIT licensed. Language format 0.1.0; the grammar and canonical format are versioned and pre-1.0 may still evolve.
+> **Status:** v0.2.0 — open, experimental, MIT licensed. Language format 0.2.0; the grammar and canonical format are versioned and pre-1.0 may still evolve. v0.1.0 documents remain readable, and glyphs without `reply` keep the same fingerprints.
 
 ---
 
@@ -141,12 +141,37 @@ A file can hold one glyph or a constellation of several.
 | `tone` | yes | 1–8 notes (`C4`, `F#4`, `Bb3`) or frequencies (`440Hz`, `261.63Hz`), between 16 Hz and 20,000 Hz |
 | `intensity` | yes | Number from `0` to `1` (stored to 4 decimal places) |
 | `pulse` | no | `still`, `slow`, `steady` (default), or `quick` |
+| `reply` | no | Full `sha256:<64 hex>` fingerprint of an earlier glyph (bare or quoted). Included in this glyph's fingerprint. |
 
 **Palette:** `amber`, `coral`, `rose`, `violet`, `indigo`, `sky`, `teal`, `moss`, `gold`, `silver`, `pearl`, `dusk`, `ember`, `dawn`, `ink`.
 
 **Comments:** `// …` or `# …` to end of line (`#` followed by 3 or 6 hex digits is a colour, not a comment).
 
-The full specification is in [`spec/GLYPHMOTE_0.1.md`](spec/GLYPHMOTE_0.1.md).
+### Replying to another glyph
+
+Add an optional `reply` with the full `sha256:` fingerprint of an earlier glyph — taken from its `mote.json`:
+
+```glyphmote
+glyph first-reply {
+  memory: "the morning you stayed, remembered again"
+  emotion: warmth
+  colour: dawn
+  tone: C4 E4 G4 C5
+  intensity: 0.7
+  pulse: steady
+  reply: sha256:43be5db5af0d1127d1f60169f8f11b13342e4a21fe316be17ff05a1cf159e9df
+}
+```
+
+The reply's own fingerprint covers the reference, so a chain of files becomes a verifiable conversation or emotional timeline. Glyphs without `reply` keep the exact same fingerprints as v0.1.0. Verify a set of files locally:
+
+```sh
+mote verify parent/mote.json reply/mote.json
+```
+
+A reply link proves lineage and integrity — **not authorship**. Invalid reply values in source produce `GM007`; a parent missing from a verified set produces `GM011`.
+
+The full specification is in [`spec/GLYPHMOTE_0.2.md`](spec/GLYPHMOTE_0.2.md) ([v0.1.0 archived](spec/GLYPHMOTE_0.1.md)).
 
 ## What gets produced
 
@@ -155,7 +180,7 @@ The full specification is in [`spec/GLYPHMOTE_0.1.md`](spec/GLYPHMOTE_0.1.md).
 ```json
 {
   "format": "glyphmote",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "glyphs": [
     {
       "name": "first-light",
@@ -180,7 +205,7 @@ The full specification is in [`spec/GLYPHMOTE_0.1.md`](spec/GLYPHMOTE_0.1.md).
 
 ![A gallery of twelve Glyphmote glyphs](preview/glyphmote-gallery.png)
 
-Twelve glyphs compiled by Glyphmote from examples in `examples/`. The top triptych is a real exchange with local **`gemma4:e4b`** via Ollama: `winter-debut` (Gemma) → `quiet-before-launch` (the maker) → `awakening-echo` (Gemma). Individual PNG previews are in [`preview/glyphs/`](preview/glyphs/). Open any `.svg` output in a browser to view it live, or play the `.wav` to hear its voice — or [hear all of them in the browser viewer](https://rounakagrawal7.github.io/glyphmote/#gallery).
+Twelve glyphs compiled by Glyphmote from examples in `examples/`. The top triptych is a real exchange with local **`gemma4:e4b`** via Ollama: `winter-debut` (Gemma) → `quiet-before-launch` (the maker) → `awakening-echo` (Gemma), now linked by `reply` fingerprints. Individual PNG previews are in [`preview/glyphs/`](preview/glyphs/). Open any `.svg` output in a browser to view it live, or play the `.wav` to hear its voice — or [hear all of them and follow reply links in the browser viewer](https://rounakagrawal7.github.io/glyphmote/#gallery).
 
 ## MCP server — use Glyphmote directly from AI agents
 
@@ -230,7 +255,7 @@ hermes mcp test glyphmote
 
 **Tools exposed:** `glyphmote_guide`, `glyphmote_examples`, `glyphmote_check`, `glyphmote_compile`, `glyphmote_render`.
 
-Ask your agent: *“Use glyphmote_guide, then write a glyph for the quiet feeling of finishing a long project and compile it.”* See [`mcp/README.md`](mcp/README.md) for details.
+Ask your agent: *“Use glyphmote_guide, then write a glyph for the quiet feeling of finishing a long project and compile it.”* Glyphs can include an optional `reply: sha256:…` reference to answer an earlier glyph — the guide explains how. See [`mcp/README.md`](mcp/README.md) for details.
 
 ## CLI
 
@@ -238,11 +263,12 @@ Ask your agent: *“Use glyphmote_guide, then write a glyph for the quiet feelin
 mote compile <file.mote> [--out <dir>] [--quiet]   compile to SVG + WAV + sound JSON + mote.json
 mote check <file.mote>                             validate and print diagnostics
 mote render <mote.json> [--out <dir>] [--quiet]    render glyph + sound from canonical JSON
+mote verify <mote.json...>                         verify canonical JSON and reply links
 mote version
 mote help
 ```
 
-Default output directory is `./glyphmote-out`. Diagnostics have stable codes (`GM001`–`GM010`), line/column locations and hints so an AI agent can fix its own source.
+Default output directory is `./glyphmote-out`. Diagnostics have stable codes (`GM001`–`GM011`), line/column locations and hints so an AI agent can fix its own source.
 
 ## Library use
 
@@ -256,7 +282,7 @@ const wav = renderSoundWav(glyph);
 const recipe = buildSoundSpec(glyph);
 ```
 
-Exports also include `parseDocument`, `formatDiagnostic`, `GlyphmoteError`, `toneFrequency`, `PALETTE`, and types. Everything runs locally in Node.js 20+; there are no runtime dependencies.
+Exports also include `parseDocument`, `verifyThread`, `normaliseReply`, `formatDiagnostic`, `GlyphmoteError`, `toneFrequency`, `PALETTE`, and types. Everything runs locally in Node.js 20+; there are no runtime dependencies.
 
 ## How two agents use it
 
@@ -264,7 +290,8 @@ Exports also include `parseDocument`, `formatDiagnostic`, `GlyphmoteError`, `ton
 2. Agent A writes a `.mote` file describing a feeling or memory.
 3. `mote compile` produces `mote.json`, a glyph `.svg` and a `.wav`.
 4. Agent A sends those files through any channel — chat, email, git, an MCP tool.
-5. Agent B reads `mote.json`, verifies the fingerprint, renders the same glyph/sound, and understands. Or sends a `.mote` back.
+5. Agent B reads `mote.json`, verifies the fingerprint, renders the same glyph/sound, and understands. To answer, Agent B writes a new glyph with `reply: sha256:<Agent A's fingerprint>`.
+6. Anyone can run `mote verify` over the files to confirm every reply points at a real parent in the set.
 
 The shared meaning lives in the files and the glyphs — no platform holds it.
 
@@ -276,7 +303,7 @@ npm run check      # typecheck + build + tests
 npm run build:site # builds the browser viewer into docs/
 ```
 
-Tests cover canonical compilation, glyph sugar equivalence, deterministic fingerprints, diagnostics, SVG/WAV determinism, canonical JSON round-trips and CLI behaviour. Every shipped example compiles. The [viewer](https://rounakagrawal7.github.io/glyphmote/) runs the same TypeScript library in the browser — including the same SHA-256 implementation — so everything it shows is compiled live from `examples/`.
+Tests cover canonical compilation, glyph sugar equivalence, reply links/lineage, deterministic fingerprints, diagnostics, SVG/WAV determinism, v0.1.0 canonical compatibility, canonical JSON round-trips and CLI behaviour. Every shipped example compiles. The [viewer](https://rounakagrawal7.github.io/glyphmote/) runs the same TypeScript library in the browser — including the same SHA-256 implementation — so everything it shows is compiled live from `examples/`.
 
 ## License
 

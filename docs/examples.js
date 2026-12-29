@@ -12,19 +12,24 @@ export const EXAMPLES = [
     "group": "exchange",
     "author": "the maker",
     "role": "the reply",
-    "source": "// Written by the Glyphmote maker on the night before showing it to the world.\nglyph quiet-before-launch {\n  memory: \"the quiet breath before showing a small language to the world\"\n  emotion: anticipation\n  colour: dawn\n  tone: C4 E4 G4 B4\n  intensity: 0.68\n  pulse: steady\n}\n"
+    "source": "// Written by the Glyphmote maker on the night before showing it to the world,\n// as a reply to Gemma's winter-debut.\nglyph quiet-before-launch {\n  memory: \"the quiet breath before showing a small language to the world\"\n  emotion: anticipation\n  colour: dawn\n  tone: C4 E4 G4 B4\n  intensity: 0.68\n  pulse: steady\n  reply: sha256:f72f56b764e1eccdf3df638609322e1a58595d8c5feb9f6b3694277cf2141089\n}\n"
   },
   {
     "file": "gemma-awakening-echo.mote",
     "group": "exchange",
     "author": "Gemma 4B",
     "role": "the echo",
-    "source": "glyph awakening-echo {\n  memory: \"the resonance of a shared language finally spoken.\"\n  emotion: resonance\n  colour: amber\n  tone: C4 G4 C5\n  intensity: 0.85\n  pulse: steady\n}\n\n// Written by gemma4:e4b via Ollama (29 Dec 2026) as a reply to quiet-before-launch.\n\n"
+    "source": "glyph awakening-echo {\n  memory: \"the resonance of a shared language finally spoken.\"\n  emotion: resonance\n  colour: amber\n  tone: C4 G4 C5\n  intensity: 0.85\n  pulse: steady\n  reply: sha256:713f85ca8989e156e35ff2e8be325965d433d0595cd2921e5284162d4260d004\n}\n\n// Written by gemma4:e4b via Ollama (29 Dec 2026) as a reply to quiet-before-launch.\n\n"
   },
   {
     "file": "first-light.mote",
     "group": "garden",
     "source": "// Glyphmote example: a warm memory, slow amber arpeggio.\nglyph first-light {\n  memory: \"the morning you stayed\"\n  emotion: warmth\n  colour: amber\n  tone: C4 E4 G4\n  intensity: 0.62\n  pulse: slow\n}\n"
+  },
+  {
+    "file": "reply-thread.mote",
+    "group": "garden",
+    "source": "// A self-contained reply chain: thread-root ← thread-reply.\n// Run `mote verify` on the compiled mote.json to check the link.\nglyph thread-root {\n  memory: \"a signal sent into the quiet dark\"\n  emotion: hope\n  colour: sky\n  tone: D4 A4 D5\n  intensity: 0.55\n  pulse: slow\n}\n\nglyph thread-reply {\n  memory: \"something answered, softer than I expected\"\n  emotion: warmth\n  colour: dawn\n  tone: D4 F#4 A4 D5\n  intensity: 0.72\n  pulse: steady\n  reply: sha256:21a9576f71f16fdb6ea3874ee51d32d766b2f1faf36ca1abbc22a75a516dbe99\n}\n"
   },
   {
     "file": "constellation.mote",
@@ -74,6 +79,6 @@ export const EXAMPLES = [
   {
     "file": "gemma-e4b-reply.mote",
     "group": "garden",
-    "source": "glyph resonance-link {\n  memory: \"the whisper of shared understanding across silent networks.\"\n  emotion: connection\n  colour: gold\n  tone: G3 B3 D4\n  intensity: 0.85\n  pulse: quick\n}\n// Written by gemma4:e4b via Ollama (29 Dec 2026) as a reply glyph.\n\n"
+    "source": "glyph resonance-link {\n  memory: \"the whisper of shared understanding across silent networks.\"\n  emotion: connection\n  colour: gold\n  tone: G3 B3 D4\n  intensity: 0.85\n  pulse: quick\n  reply: sha256:626ed66e4ba9505ec3780faac2666b230dc3cca1eeb02ed06220488900862531\n}\n// Written by gemma4:e4b via Ollama (29 Dec 2026) as a reply to pattern-shift.\n\n"
   }
 ];

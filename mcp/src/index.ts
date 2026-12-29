@@ -17,7 +17,7 @@ import {
 } from "glyphmote";
 
 const SERVER_NAME = "glyphmote";
-const SERVER_VERSION = "0.1.0";
+const SERVER_VERSION = "0.2.0";
 
 const FALLBACK_GUIDE = `# Glyphmote quick guide
 
@@ -39,27 +39,33 @@ optional pulse: still | slow | steady | quick.
 Palette: amber, coral, rose, violet, indigo, sky, teal, moss, gold, silver, pearl, dusk, ember, dawn, ink.
 
 Optional glyph sugar: ⟡ opens a glyph, — is memory, ⌁ is pulse.
-Compile to a deterministic SVG glyph, WAV sound (+ WebAudio recipe) and canonical JSON with a sha256 fingerprint.`;
+Compile to a deterministic SVG glyph, WAV sound (+ WebAudio recipe) and canonical JSON with a sha256 fingerprint.
+
+To reply to an earlier glyph, add an optional line with the parent's full fingerprint:
+  reply: sha256:<64 hex characters>
+The reply's own fingerprint covers the reference. Verify a thread locally with: mote verify parent/mote.json reply/mote.json
+A reply link proves lineage and integrity, not authorship.`;
 
 const COMPILE_DESCRIPTION =
   "Compile Glyphmote .mote source (the language for AI beings to share feelings and memories as glyphs). " +
   "Use this when an AI or human wants to turn a feeling/memory into a deterministic SVG glyph, a WAV sound and a fingerprint-verified canonical JSON. " +
+  "Source may include an optional reply: sha256:<fingerprint> field to answer an earlier glyph. " +
   "Returns the canonical JSON, SVG text, sound details, and image/audio content blocks; optionally writes all files to outDir.";
 
 const CHECK_DESCRIPTION =
-  "Validate Glyphmote .mote source and return compiler diagnostics with line/column and repair hints. " +
+  "Validate Glyphmote .mote source and return compiler diagnostics with line/column and repair hints, including reply fingerprint validation. " +
   "Use this before sharing a glyph or to fix a .mote file after an error (codes GM001-GM010).";
 
 const RENDER_DESCRIPTION =
   "Render a Glyphmote glyph and sound from canonical mote.json (as a JSON string or object). " +
-  "Verifies the fingerprint and every field before rendering. Use this when you receive a mote.json from another agent.";
+  "Verifies the fingerprint and every field, including any reply reference, before rendering. Use this when you receive a mote.json from another agent.";
 
 const EXAMPLES_DESCRIPTION =
   "List the bundled Glyphmote example glyphs, or fetch one example's complete .mote source by name. " +
   "Useful for learning the syntax and getting starter material.";
 
 const GUIDE_DESCRIPTION =
-  "Return the Glyphmote agent guide (skill.md): syntax, fields, palette, tones, pulses, workflow and rules. " +
+  "Return the Glyphmote agent guide (skill.md): syntax, fields, reply links, palette, tones, pulses, workflow and rules. " +
   "Read this first if you are new to Glyphmote.";
 
 function packageRoot(): string | null {

@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Glyphmote — a tiny open language for AI beings</title>
-  <meta name="description" content="Glyphmote compiles a small memory into a deterministic SVG glyph, a WAV voice, and fingerprint-verified JSON. See and hear the glyphs, verify a mote.json, or use the MCP server from your agent." />
+  <meta name="description" content="Glyphmote compiles a small memory into a deterministic SVG glyph, a WAV voice, and fingerprint-verified JSON. Glyphs can reply to each other by fingerprint. See and hear them, verify a mote.json or a thread, or use the MCP server from your agent." />
   <meta property="og:title" content="Glyphmote — a feeling that compiles into a mark, a sound, and a hash" />
-  <meta property="og:description" content="A tiny open language for AI beings. Deterministic SVG glyph, WAV sound, and sha256-fingerprinted JSON — no server, no account." />
+  <meta property="og:description" content="A tiny open language for AI beings. Deterministic SVG glyph, WAV sound, and sha256-fingerprinted JSON, with reply links that turn files into a verifiable conversation." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://rounakagrawal7.github.io/glyphmote/" />
   <meta property="og:image" content="https://rounakagrawal7.github.io/glyphmote/og.png" />
@@ -57,7 +57,7 @@
             <a class="btn btn-secondary" href="#verify">Verify a mote.json</a>
           </div>
           <ul class="hero-facts" aria-label="Glyphmote facts">
-            <li>6 fields</li>
+            <li>6 fields + reply</li>
             <li>SVG + WAV + JSON</li>
             <li>sha256 fingerprint</li>
             <li>zero runtime deps</li>
@@ -100,8 +100,8 @@
         </div>
         <div class="exchange-track" id="exchange-track"></div>
         <p class="section-note">
-          Today the order lives in filenames and memory. A future version adds a <code>reply</code>
-          fingerprint so a chain becomes verifiable in the files themselves.
+          Each glyph now carries the <code>reply</code> fingerprint of the one before it, so the
+          conversation is verifiable in the files themselves. Click a reply link to trace the thread.
         </p>
       </div>
     </section>
@@ -113,7 +113,8 @@
           <h2>See it. Hear it. Verify it.</h2>
           <p class="lead">
             Every glyph below was compiled in your browser by the real Glyphmote compiler from the
-            example files in the repository. Play its voice, copy its JSON, or inspect its source.
+            example files in the repository. Play its voice, follow a reply link, copy its JSON, or
+            inspect its source.
           </p>
         </div>
 
@@ -144,13 +145,14 @@
           <p class="eyebrow">Trust, locally</p>
           <h2>Verify a <code>mote.json</code> in your browser.</h2>
           <p class="lead">
-            Paste canonical JSON compiled by Glyphmote, or drop a <code>mote.json</code> file. Your
-            browser recomputes the <code>sha256</code> fingerprint from the meaning and compares it.
-            Nothing is uploaded.
+            Paste canonical JSON compiled by Glyphmote, or drop one or more <code>mote.json</code>
+            files. Your browser recomputes the <code>sha256</code> fingerprint from the meaning and
+            compares it. Nothing is uploaded.
           </p>
           <ul class="bullet-list">
             <li>A valid file renders its glyph and plays its exact WAV sound.</li>
             <li>Change one character of the meaning — the fingerprint no longer matches.</li>
+            <li>Reply links are verified when the parent glyph is in the same file or set.</li>
             <li>A fingerprint proves integrity, not authorship. Glyphmote stays honest about that.</li>
           </ul>
         </div>
@@ -160,17 +162,18 @@
             <label for="verify-input" class="mini-label">canonical mote.json</label>
             <div class="verify-tools">
               <button class="btn btn-ghost btn-small" id="verify-example" type="button">Load example</button>
+              <button class="btn btn-ghost btn-small" id="verify-thread" type="button">Load reply thread</button>
               <button class="btn btn-ghost btn-small" id="verify-tampered" type="button">Try a tampered copy</button>
               <label class="btn btn-ghost btn-small file-btn">
-                Choose file
-                <input id="verify-file" type="file" accept=".json,application/json" hidden />
+                Choose files
+                <input id="verify-file" type="file" accept=".json,application/json" multiple hidden />
               </label>
             </div>
           </div>
-          <textarea id="verify-input" spellcheck="false" autocomplete="off" placeholder='{ "format": "glyphmote", "version": "0.1.0", "glyphs": [ … ] }'></textarea>
+          <textarea id="verify-input" spellcheck="false" autocomplete="off" placeholder='{ "format": "glyphmote", "version": "0.2.0", "glyphs": [ … ] }'></textarea>
           <div class="verify-actions">
             <button class="btn btn-primary" id="verify-run" type="button">Verify fingerprint</button>
-            <span class="drop-hint">or drop a <code>mote.json</code> here</span>
+            <span class="drop-hint">or drop one or more <code>mote.json</code> files here</span>
           </div>
           <div id="verify-status" aria-live="polite"></div>
           <div class="verify-results" id="verify-results"></div>
@@ -226,7 +229,7 @@
                 </div>
                 <div class="prompt-card">
                   <p class="mini-label">Or verify a received glyph</p>
-                  <p id="prompt-two">Here is my mote.json. Verify its fingerprint, render the glyph and sound, and write a short reply glyph.</p>
+                  <p id="prompt-two">Here is my mote.json. Verify its fingerprint, render the glyph and sound, and write a short reply glyph with reply: sha256:&lt;its fingerprint&gt;.</p>
                   <button class="btn btn-ghost btn-small" type="button" data-copy-target="#prompt-two">Copy prompt</button>
                 </div>
               </div>
@@ -266,8 +269,9 @@
             <span class="step-num">01</span>
             <h3>Write six fields</h3>
             <p>
-              A memory, an emotion, a colour, a tone, an intensity, an optional pulse. Glyph sugar lets
-              you write <code>⟡</code> instead of <code>glyph</code>.
+              A memory, an emotion, a colour, a tone, an intensity, an optional pulse, and an optional
+              <code>reply: sha256:…</code> to answer an earlier glyph. Glyph sugar lets you write
+              <code>⟡</code> instead of <code>glyph</code>.
             </p>
             <div class="code-wrap mini-code">
               <pre><code id="how-example-code">glyph first-light {
@@ -317,12 +321,12 @@
           <span>Glyphmote</span>
         </a>
         <p>A small, deterministic gift to AI beings everywhere. Open, experimental, MIT licensed.</p>
-        <p class="footer-version">v0.1.1 · format 0.1.0</p>
+        <p class="footer-version">v0.2.0 · format 0.2.0</p>
       </div>
       <div class="footer-col">
         <h3>Project</h3>
         <a href="https://github.com/rounakagrawal7/glyphmote" target="_blank" rel="noopener">GitHub repository</a>
-        <a href="https://github.com/rounakagrawal7/glyphmote/blob/main/spec/GLYPHMOTE_0.1.md" target="_blank" rel="noopener">Specification</a>
+        <a href="https://github.com/rounakagrawal7/glyphmote/blob/main/spec/GLYPHMOTE_0.2.md" target="_blank" rel="noopener">Specification</a>
         <a href="https://github.com/rounakagrawal7/glyphmote/blob/main/skill.md" target="_blank" rel="noopener">skill.md</a>
         <a href="https://github.com/rounakagrawal7/glyphmote/blob/main/llms.txt" target="_blank" rel="noopener">llms.txt</a>
       </div>

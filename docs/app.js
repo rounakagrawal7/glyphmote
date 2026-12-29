@@ -6,6 +6,7 @@ import {
   parseDocument,
   renderGlyph,
   renderSoundWav,
+  verifyThread,
 } from "./lib/index.js";
 import { EXAMPLES } from "./examples.js";
 
@@ -101,6 +102,21 @@ function shortFingerprint(fingerprint) {
   if (!fingerprint.startsWith("sha256:")) return fingerprint;
   const hex = fingerprint.slice("sha256:".length);
   return `sha256:${hex.slice(0, 8)}…${hex.slice(-6)}`;
+}
+
+function focusReplyParent(replyFingerprint) {
+  const parentCard = $$(".glyph-card[data-fingerprint]").find(
+    (card) => card.dataset.fingerprint === replyFingerprint && !card.hidden
+  );
+  if (!parentCard) {
+    copyText(replyFingerprint, "Parent fingerprint copied — parent not in this view");
+    return;
+  }
+  parentCard.scrollIntoView({ behavior: "smooth", block: "center" });
+  parentCard.classList.remove("is-reply-flash");
+  void parentCard.offsetWidth;
+  parentCard.classList.add("is-reply-flash");
+  window.setTimeout(() => parentCard.classList.remove("is-reply-flash"), 1800);
 }
 
 function mountGlyph(container, glyph) {
@@ -234,6 +250,7 @@ function buildCard(item, { variant = "garden" } = {}) {
   const card = el("article", "glyph-card");
   if (variant === "exchange") card.classList.add("glyph-card-exchange");
   card.dataset.cardId = item.id;
+  card.dataset.fingerprint = glyph.fingerprint;
   card.dataset.pulse = glyph.pulse;
   card.dataset.search = [
     glyph.name,
@@ -272,6 +289,19 @@ function buildCard(item, { variant = "garden" } = {}) {
     fact("intensity", String(glyph.intensity))
   );
   card.append(facts);
+
+  if (glyph.reply) {
+    const replyRow = el("div", "reply-row");
+    const arrow = el("span", "reply-arrow", "↩");
+    arrow.setAttribute("aria-hidden", "true");
+    const link = el("button", "reply-link", shortFingerprint(glyph.reply));
+    link.type = "button";
+    link.title = `Jump to parent glyph ${glyph.reply}`;
+    link.setAttribute("aria-label", `Reply to ${glyph.reply}. Jump to parent glyph if visible`);
+    link.addEventListener("click", () => focusReplyParent(glyph.reply));
+    replyRow.append(arrow, el("span", "reply-label", "replies to"), link);
+    card.append(replyRow);
+  }
 
   const fpRow = el("div", "fp-row");
   const fp = el("code", "fp-text", shortFingerprint(glyph.fingerprint));
@@ -497,7 +527,7 @@ function initDialog() {
 
 /* ---------------------------------------------------------------- verify */
 
-function renderVerifyStatus(kind, title, message, diagnostics) {
+function renderVerifyStatus(kind, title, message, diagnostics, notes = []) {
   const status = $("#verify-status");
   if (!status) return;
   status.replaceChildren();
@@ -508,11 +538,81 @@ function renderVerifyStatus(kind, title, message, diagnostics) {
   content.append(el("strong", "", title));
   if (message) content.append(el("p", "", message));
   if (diagnostics) content.append(el("pre", "verify-diagnostics", diagnostics));
+  if (notes.length > 0) {
+    const list = el("ul", "verify-notes");
+    for (const note of notes) list.append(el("li", "", note));
+    content.append(list);
+  }
   banner.append(icon, content);
   status.append(banner);
 }
 
+function verifyErrorText(error, sourceName) {
+  if (error instanceof GlyphmoteError) {
+    return error.diagnostics.map((diagnostic) => formatDiagnostic(diagnostic, sourceName)).join("\n");
+  }
+  return String(error?.message ?? error);
+}
+
+function showVerifyError(error, sourceName) {
+  const isCanonicalMismatch =
+    error instanceof GlyphmoteError && error.diagnostics.some((diagnostic) => diagnostic.code === "GM009");
+  renderVerifyStatus(
+    "error",
+    isCanonicalMismatch
+      ? "Not verified — the fingerprint or canonical format does not match."
+      : "Not verified — this is not a valid mote.json.",
+    "The file may have been edited, or it may be from a different Glyphmote version.",
+    verifyErrorText(error, sourceName)
+  );
+}
+
 let verifyRun = 0;
+
+function renderVerifiedDocuments(documents) {
+  const results = $("#verify-results");
+  if (!results) return;
+  const runId = ++verifyRun;
+  const report = verifyThread(documents);
+  const glyphWord = report.glyphs === 1 ? "glyph" : "glyphs";
+  const linkWord = report.links.length === 1 ? "link" : "links";
+  const resolvedCount = report.links.length - report.missing.length;
+
+  let title;
+  if (report.missing.length === 0 && report.links.length > 0) {
+    title = `Verified — ${report.glyphs} ${glyphWord}, ${report.links.length} reply ${linkWord} verified.`;
+  } else {
+    title = `Verified — ${report.glyphs} ${glyphWord} ${report.glyphs === 1 ? "matches its" : "match their"} sha256 fingerprint.`;
+  }
+
+  const notes = report.missing.map(
+    (link) =>
+      `${link.glyph} replies to ${link.reply} — parent not in this verified set. Include the parent's mote.json to confirm the link.`
+  );
+  renderVerifyStatus(
+    "ok",
+    title,
+    report.missing.length > 0
+      ? `${resolvedCount} of ${report.links.length} reply ${linkWord} resolved in this set; some point outside it.`
+      : "Computed locally in your browser. Nothing left this page.",
+    "",
+    notes
+  );
+
+  let index = 0;
+  for (const document_ of documents) {
+    for (const glyph of document_.glyphs) {
+      const item = {
+        id: `verified::${runId}::${index}`,
+        glyph,
+        entry: null,
+        document: { format: document_.format, version: document_.version, glyphs: [glyph] },
+      };
+      results.append(buildCard(item, { variant: "verified" }));
+      index += 1;
+    }
+  }
+}
 
 function runVerify() {
   const input = $("#verify-input");
@@ -522,45 +622,48 @@ function runVerify() {
   results.replaceChildren();
   const raw = input.value.trim();
   if (!raw) {
-    renderVerifyStatus("error", "Nothing to verify yet", "Paste a canonical mote.json or load the example.");
+    renderVerifyStatus("error", "Nothing to verify yet", "Paste a canonical mote.json, load an example, or choose files.");
     return;
   }
   try {
-    const document_ = parseDocument(raw);
-    const runId = ++verifyRun;
-    const count = document_.glyphs.length;
-    renderVerifyStatus(
-      "ok",
-      `Verified — ${count} glyph${count === 1 ? "" : "s"} ${count === 1 ? "matches its" : "match their"} sha256 fingerprint.`,
-      "Computed locally in your browser. Nothing left this page."
-    );
-    document_.glyphs.forEach((glyph, index) => {
-      const item = {
-        id: `verified::${runId}::${index}::${glyph.name}`,
-        glyph,
-        entry: null,
-        document: { format: document_.format, version: document_.version, glyphs: [glyph] },
-      };
-      results.append(buildCard(item, { variant: "verified" }));
-    });
+    renderVerifiedDocuments([parseDocument(raw)]);
   } catch (error) {
-    let diagnostics = "";
-    let isCanonicalMismatch = false;
-    if (error instanceof GlyphmoteError) {
-      diagnostics = error.diagnostics.map((diagnostic) => formatDiagnostic(diagnostic)).join("\n");
-      isCanonicalMismatch = error.diagnostics.some((diagnostic) => diagnostic.code === "GM009");
-    } else {
-      diagnostics = String(error?.message ?? error);
-    }
-    renderVerifyStatus(
-      "error",
-      isCanonicalMismatch
-        ? "Not verified — the fingerprint or canonical format does not match."
-        : "Not verified — this is not a valid mote.json.",
-      "The file may have been edited, or it may be from a different Glyphmote version.",
-      diagnostics
-    );
+    showVerifyError(error);
   }
+}
+
+async function verifyFileList(fileList) {
+  const files = Array.from(fileList ?? []);
+  if (files.length === 0) return;
+  const documents = [];
+  for (const file of files) {
+    const text = await file.text();
+    try {
+      documents.push(parseDocument(text));
+    } catch (error) {
+      stopPlayback();
+      $("#verify-results")?.replaceChildren();
+      showVerifyError(error, file.name);
+      return;
+    }
+  }
+  stopPlayback();
+  $("#verify-results")?.replaceChildren();
+  renderVerifiedDocuments(documents);
+}
+
+async function handleVerifyFiles(fileList) {
+  const files = Array.from(fileList ?? []);
+  if (files.length === 0) return;
+  if (files.length === 1) {
+    const input = $("#verify-input");
+    if (input) input.value = await files[0].text();
+    runVerify();
+    return;
+  }
+  const input = $("#verify-input");
+  if (input) input.value = "";
+  await verifyFileList(files);
 }
 
 function loadExampleIntoVerify(tampered = false) {
@@ -574,9 +677,23 @@ function loadExampleIntoVerify(tampered = false) {
   runVerify();
 }
 
+function loadThreadIntoVerify() {
+  const input = $("#verify-input");
+  const threadItem = items.find((item) => item.entry?.file === "reply-thread.mote");
+  if (!input || !threadItem) return;
+  try {
+    const document_ = compile(threadItem.entry.source);
+    input.value = JSON.stringify(document_, null, 2);
+    runVerify();
+  } catch (error) {
+    showVerifyError(error, threadItem.entry.file);
+  }
+}
+
 function initVerify() {
   $("#verify-run")?.addEventListener("click", runVerify);
   $("#verify-example")?.addEventListener("click", () => loadExampleIntoVerify(false));
+  $("#verify-thread")?.addEventListener("click", loadThreadIntoVerify);
   $("#verify-tampered")?.addEventListener("click", () => loadExampleIntoVerify(true));
 
   const input = $("#verify-input");
@@ -588,10 +705,7 @@ function initVerify() {
 
   const fileInput = $("#verify-file");
   fileInput?.addEventListener("change", async () => {
-    const file = fileInput.files?.[0];
-    if (!file || !input) return;
-    input.value = await file.text();
-    runVerify();
+    await handleVerifyFiles(fileInput.files);
     fileInput.value = "";
   });
 
@@ -607,10 +721,7 @@ function initVerify() {
     panel.addEventListener("drop", async (event) => {
       event.preventDefault();
       panel.classList.remove("is-dragover");
-      const file = event.dataTransfer?.files?.[0];
-      if (!file || !input) return;
-      input.value = await file.text();
-      runVerify();
+      await handleVerifyFiles(event.dataTransfer?.files);
     });
   }
 }

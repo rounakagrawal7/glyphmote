@@ -29,6 +29,7 @@ const exchange = [
 
 const gardenOrder = [
   "first-light.mote",
+  "reply-thread.mote",
   "constellation.mote",
   "spark.mote",
   "soft-rain.mote",

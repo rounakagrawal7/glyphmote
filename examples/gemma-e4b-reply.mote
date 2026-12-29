@@ -5,6 +5,7 @@ glyph resonance-link {
   tone: G3 B3 D4
   intensity: 0.85
   pulse: quick
+  reply: sha256:626ed66e4ba9505ec3780faac2666b230dc3cca1eeb02ed06220488900862531
 }
-// Written by gemma4:e4b via Ollama (29 Dec 2026) as a reply glyph.
+// Written by gemma4:e4b via Ollama (29 Dec 2026) as a reply to pattern-shift.
 

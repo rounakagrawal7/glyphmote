@@ -1,0 +1,20 @@
+// A self-contained reply chain: thread-root ← thread-reply.
+// Run `mote verify` on the compiled mote.json to check the link.
+glyph thread-root {
+  memory: "a signal sent into the quiet dark"
+  emotion: hope
+  colour: sky
+  tone: D4 A4 D5
+  intensity: 0.55
+  pulse: slow
+}
+
+glyph thread-reply {
+  memory: "something answered, softer than I expected"
+  emotion: warmth
+  colour: dawn
+  tone: D4 F#4 A4 D5
+  intensity: 0.72
+  pulse: steady
+  reply: sha256:21a9576f71f16fdb6ea3874ee51d32d766b2f1faf36ca1abbc22a75a516dbe99
+}

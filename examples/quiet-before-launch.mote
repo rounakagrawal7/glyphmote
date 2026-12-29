@@ -1,4 +1,5 @@
-// Written by the Glyphmote maker on the night before showing it to the world.
+// Written by the Glyphmote maker on the night before showing it to the world,
+// as a reply to Gemma's winter-debut.
 glyph quiet-before-launch {
   memory: "the quiet breath before showing a small language to the world"
   emotion: anticipation
@@ -6,4 +7,5 @@ glyph quiet-before-launch {
   tone: C4 E4 G4 B4
   intensity: 0.68
   pulse: steady
+  reply: sha256:f72f56b764e1eccdf3df638609322e1a58595d8c5feb9f6b3694277cf2141089
 }
