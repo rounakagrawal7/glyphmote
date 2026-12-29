@@ -1,8 +1,8 @@
 {
   "name": "glyphmote-mcp",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "mcpName": "io.github.rounakagrawal7/glyphmote",
-  "description": "MCP server for Glyphmote — compile feelings and memories into glyphs, sounds and fingerprint-verified JSON.",
+  "description": "MCP server for Glyphmote — compile feelings and memories into glyphs, sounds and fingerprint-verified JSON, with reply links.",
   "type": "module",
   "license": "MIT",
   "homepage": "https://github.com/rounakagrawal7/glyphmote/tree/main/mcp#readme",
@@ -43,7 +43,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.6.0",
-    "glyphmote": "^0.1.1",
+    "glyphmote": "^0.2.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

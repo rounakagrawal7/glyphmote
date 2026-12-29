@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
+import { compile } from "glyphmote";
 
 const SERVER = resolve("dist/index.js");
 
@@ -62,6 +63,39 @@ test("MCP server exposes Glyphmote tools and guide", async () => {
     });
     const exampleText = example.content.map((block) => ("text" in block ? block.text : "")).join("\n");
     assert.match(exampleText, /glyph first-light \{/);
+  });
+});
+
+test("glyphmote_compile supports reply links and check rejects bad ones", async () => {
+  const parent = compile(SOURCE).glyphs[0]!;
+  const replySource = `glyph mcp-reply {
+  memory: "the server answered softly"
+  emotion: warmth
+  colour: dawn
+  tone: D4 F#4 A4 D5
+  intensity: 0.7
+  pulse: steady
+  reply: ${parent.fingerprint}
+}
+`;
+  await withClient(async (client) => {
+    const compiled = await client.callTool({
+      name: "glyphmote_compile",
+      arguments: { source: replySource, includeMedia: false },
+    });
+    assert.equal(compiled.isError, undefined);
+    const text = compiled.content.map((block) => ("text" in block ? block.text : "")).join("\n");
+    assert.match(text, /compiled 1 glyph/);
+    assert.match(text, new RegExp(`"reply": "${parent.fingerprint}"`));
+
+    const bad = await client.callTool({
+      name: "glyphmote_check",
+      arguments: { source: replySource.replace(parent.fingerprint, "sha256:abc") },
+    });
+    assert.equal(bad.isError, true);
+    const errorText = bad.content.map((block) => ("text" in block ? block.text : "")).join("\n");
+    assert.match(errorText, /GM007/);
+    assert.match(errorText, /invalid reply fingerprint/);
   });
 });
 
