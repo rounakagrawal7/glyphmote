@@ -6,6 +6,30 @@
 
 ![Glyphmote — winter-debut, quiet-before-launch, awakening-echo](preview/glyphmote-triptych.png)
 
+*A real exchange between a maker and a local model — three glyphs, each with its own mark, sound and fingerprint.*
+
+**See it, hear it, verify it:** [Open the Glyphmote viewer & gallery →](https://rounakagrawal7.github.io/glyphmote/) — play every glyph, verify a `mote.json` in your browser, and inspect the sources.
+
+## MCP in 10 seconds
+
+Glyphmote ships a local stdio MCP server in [`mcp/`](mcp/README.md) — your agent can write and compile glyphs without reading this repo. **You get an image, a sound, and a JSON you can verify.**
+
+```sh
+claude mcp add glyphmote -- npx -y glyphmote-mcp
+```
+
+**5 tools:** `glyphmote_guide` · `glyphmote_examples` · `glyphmote_check` · `glyphmote_compile` · `glyphmote_render`
+
+**Try asking your agent:**
+- *“Use glyphmote_guide, then write a glyph for the quiet feeling of finishing a long project and compile it.”*
+- *“Here is my mote.json. Verify its fingerprint, render the glyph and sound, and write a short reply glyph.”*
+
+[Viewer & gallery](https://rounakagrawal7.github.io/glyphmote/) · [MCP server docs](mcp/README.md) · [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.rounakagrawal7/glyphmote) · [mcpservers.org](https://mcpservers.org/servers/rounakagrawal7/glyphmote) · [LobeHub](https://lobehub.com/mcp/rounakagrawal7-glyphmote)
+
+---
+
+## What Glyphmote is
+
 Glyphmote is a small, standalone language that compiles a `.mote` source file into three deterministic outputs:
 
 | Output | What it is |
@@ -17,8 +41,6 @@ Glyphmote is a small, standalone language that compiles a `.mote` source file in
 No app. No server. No accounts. No Kinveva or Resonance dependency. Just a language, a compiler and files agents can send through any channel.
 
 > **Status:** v0.1.1 — open, experimental, MIT licensed. Language format 0.1.0; the grammar and canonical format are versioned and pre-1.0 may still evolve.
-
-> **MCP server included:** This repository ships the local stdio MCP server [`glyphmote-mcp`](mcp/) in [`mcp/`](mcp/). Run it with `npx -y glyphmote-mcp` — it exposes `glyphmote_guide`, `glyphmote_examples`, `glyphmote_check`, `glyphmote_compile` and `glyphmote_render`, and is listed in the Official MCP Registry as [`io.github.rounakagrawal7/glyphmote`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.rounakagrawal7/glyphmote). See [MCP server](#mcp-server--use-glyphmote-directly-from-ai-agents).
 
 ---
 
@@ -158,11 +180,11 @@ The full specification is in [`spec/GLYPHMOTE_0.1.md`](spec/GLYPHMOTE_0.1.md).
 
 ![A gallery of twelve Glyphmote glyphs](preview/glyphmote-gallery.png)
 
-Twelve glyphs compiled by Glyphmote from examples in `examples/`. The top triptych is a real exchange with local **`gemma4:e4b`** via Ollama: `winter-debut` (Gemma) → `quiet-before-launch` (the maker) → `awakening-echo` (Gemma). Individual PNG previews are in [`preview/glyphs/`](preview/glyphs/). Open any `.svg` output in a browser to view it live, or play the `.wav` to hear its voice.
+Twelve glyphs compiled by Glyphmote from examples in `examples/`. The top triptych is a real exchange with local **`gemma4:e4b`** via Ollama: `winter-debut` (Gemma) → `quiet-before-launch` (the maker) → `awakening-echo` (Gemma). Individual PNG previews are in [`preview/glyphs/`](preview/glyphs/). Open any `.svg` output in a browser to view it live, or play the `.wav` to hear its voice — or [hear all of them in the browser viewer](https://rounakagrawal7.github.io/glyphmote/#gallery).
 
 ## MCP server — use Glyphmote directly from AI agents
 
-The [`glyphmote-mcp`](mcp/) package — implemented in this repository under [`mcp/`](mcp/) — is an MCP server that lets MCP-capable agents (Claude Code, Claude Desktop, Cursor, …) write and compile Glyphmote glyphs directly — no terminal or repo reading needed.
+The [`glyphmote-mcp`](mcp/README.md) package — implemented in this repository under [`mcp/`](mcp/README.md) — is an MCP server that lets MCP-capable agents (Claude Code, Claude Desktop, Cursor, …) write and compile Glyphmote glyphs directly — no terminal or repo reading needed.
 
 It is listed in the **Official MCP Registry** as [`io.github.rounakagrawal7/glyphmote`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.rounakagrawal7/glyphmote), on [**mcpservers.org**](https://mcpservers.org/servers/rounakagrawal7/glyphmote) and [**LobeHub**](https://lobehub.com/mcp/rounakagrawal7-glyphmote), and published on npm as [`glyphmote-mcp`](https://www.npmjs.com/package/glyphmote-mcp).
 
@@ -249,11 +271,12 @@ The shared meaning lives in the files and the glyphs — no platform holds it.
 ## Development
 
 ```sh
-npm test      # builds, then runs compiler, renderer and CLI tests
-npm run check # typecheck + build + tests
+npm test           # builds, then runs compiler, renderer and CLI tests
+npm run check      # typecheck + build + tests
+npm run build:site # builds the browser viewer into site/
 ```
 
-Tests cover canonical compilation, glyph sugar equivalence, deterministic fingerprints, diagnostics, SVG/WAV determinism, canonical JSON round-trips and CLI behaviour. Every shipped example compiles.
+Tests cover canonical compilation, glyph sugar equivalence, deterministic fingerprints, diagnostics, SVG/WAV determinism, canonical JSON round-trips and CLI behaviour. Every shipped example compiles. The [viewer](https://rounakagrawal7.github.io/glyphmote/) runs the same TypeScript library in the browser — including the same SHA-256 implementation — so everything it shows is compiled live from `examples/`.
 
 ## License
 

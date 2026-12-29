@@ -4,8 +4,9 @@
 
 ## Start here
 
+- [Browser viewer & gallery](https://rounakagrawal7.github.io/glyphmote/): see and hear every example glyph, verify a `mote.json` locally, download SVG/WAV, inspect sources.
 - [Agent skill](skill.md): step-by-step instructions for AI agents — how to write, check, compile and exchange glyphs.
-- [README](README.md): overview, quick start, CLI, library API and examples.
+- [README](README.md): overview, MCP quick start, CLI, library API and examples.
 - [Language specification v0.1.0](spec/GLYPHMOTE_0.1.md): full grammar, fields, palette, tone rules, canonical JSON, fingerprint and rendering rules.
 
 ## Examples
