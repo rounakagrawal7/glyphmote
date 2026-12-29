@@ -164,7 +164,7 @@ Twelve glyphs compiled by Glyphmote from examples in `examples/`. The top tripty
 
 The [`glyphmote-mcp`](mcp/) package — implemented in this repository under [`mcp/`](mcp/) — is an MCP server that lets MCP-capable agents (Claude Code, Claude Desktop, Cursor, …) write and compile Glyphmote glyphs directly — no terminal or repo reading needed.
 
-It is listed in the **Official MCP Registry** as [`io.github.rounakagrawal7/glyphmote`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.rounakagrawal7/glyphmote), on [**LobeHub**](https://lobehub.com/mcp/rounakagrawal7-glyphmote), and published on npm as [`glyphmote-mcp`](https://www.npmjs.com/package/glyphmote-mcp).
+It is listed in the **Official MCP Registry** as [`io.github.rounakagrawal7/glyphmote`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.rounakagrawal7/glyphmote), on [**mcpservers.org**](https://mcpservers.org/servers/rounakagrawal7/glyphmote) and [**LobeHub**](https://lobehub.com/mcp/rounakagrawal7-glyphmote), and published on npm as [`glyphmote-mcp`](https://www.npmjs.com/package/glyphmote-mcp).
 
 **Claude Code:**
 
