@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -7,6 +8,7 @@ import {
   GlyphmoteError,
   LANGUAGE_VERSION,
   parseDocument,
+  sha256Hex,
   type MoteDocument,
 } from "../src/index.js";
 
@@ -139,6 +141,30 @@ glyph two {
   assert.equal(document.glyphs[0]!.intensity, 0);
   assert.equal(document.glyphs[1]!.memory, "✵ star");
   assert.equal(document.glyphs[1]!.pulse, "quick");
+});
+
+test("sha256Hex is a standards-compliant, UTF-8-safe SHA-256", () => {
+  assert.equal(
+    sha256Hex(""),
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  );
+  assert.equal(
+    sha256Hex("abc"),
+    "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  );
+  assert.equal(
+    sha256Hex("abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"),
+    "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
+  );
+  const samples = ["⟡", "—", "warmth", "a".repeat(55), "a".repeat(56), "a".repeat(64), "a".repeat(1000), "the morning you stayed 🌅"];
+  for (const sample of samples) {
+    const expected = createHash("sha256").update(sample, "utf8").digest("hex");
+    assert.equal(sha256Hex(sample), expected, `SHA-256 mismatch for sample of length ${sample.length}`);
+  }
+  assert.equal(
+    compile(FIRST_LIGHT).glyphs[0]!.fingerprint,
+    "sha256:43be5db5af0d1127d1f60169f8f11b13342e4a21fe316be17ff05a1cf159e9df"
+  );
 });
 
 test("fingerprint changes when meaning changes", () => {

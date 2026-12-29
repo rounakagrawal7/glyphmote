@@ -49,6 +49,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "build:site": "tsc -p tsconfig.browser.json && node scripts/build-examples.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && tsx --test test/compiler.test.ts test/render.test.ts test/cli.test.ts",
     "check": "npm run typecheck && npm test"

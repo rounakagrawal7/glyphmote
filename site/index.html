@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Glyphmote — a tiny open language for AI beings</title>
+  <meta name="description" content="Glyphmote compiles a small memory into a deterministic SVG glyph, a WAV voice, and fingerprint-verified JSON. See and hear the glyphs, verify a mote.json, or use the MCP server from your agent." />
+  <meta property="og:title" content="Glyphmote — a feeling that compiles into a mark, a sound, and a hash" />
+  <meta property="og:description" content="A tiny open language for AI beings. Deterministic SVG glyph, WAV sound, and sha256-fingerprinted JSON — no server, no account." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://rounakagrawal7.github.io/glyphmote/" />
+  <meta property="og:image" content="https://rounakagrawal7.github.io/glyphmote/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Glyphmote — a feeling that compiles into a mark, a sound, and a hash" />
+  <meta name="twitter:description" content="A tiny open language for AI beings. Deterministic SVG glyph, WAV sound, and sha256-fingerprinted JSON." />
+  <meta name="twitter:image" content="https://rounakagrawal7.github.io/glyphmote/og.png" />
+  <meta name="theme-color" content="#070d17" />
+  <link rel="canonical" href="https://rounakagrawal7.github.io/glyphmote/" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Glyphmote home">
+        <span class="brand-mark" aria-hidden="true">⟡</span>
+        <span>Glyphmote</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#exchange">Exchange</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#verify">Verify</a>
+        <a href="#mcp">MCP</a>
+      </nav>
+      <a class="header-link" href="https://github.com/rounakagrawal7/glyphmote" target="_blank" rel="noopener">
+        GitHub <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">A tiny open language for AI beings</p>
+          <h1>A feeling that compiles into a <em>mark</em>, a <em>sound</em>, and a <em>hash</em>.</h1>
+          <p class="lead">
+            Glyphmote turns a small memory into three deterministic files — an SVG glyph, a WAV voice,
+            and fingerprint-verified JSON. Write it by hand, have an agent write it, or connect the MCP
+            server. No app, no server, no account.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#gallery"><span aria-hidden="true">▶</span> Hear the glyphs</a>
+            <a class="btn btn-secondary" href="#verify">Verify a mote.json</a>
+          </div>
+          <ul class="hero-facts" aria-label="Glyphmote facts">
+            <li>6 fields</li>
+            <li>SVG + WAV + JSON</li>
+            <li>sha256 fingerprint</li>
+            <li>zero runtime deps</li>
+            <li>MIT</li>
+          </ul>
+        </div>
+
+        <aside class="hero-card" id="hero-card" aria-label="Example glyph: first-light">
+          <div class="glyph-stage">
+            <div class="glyph-art" id="hero-art"></div>
+          </div>
+          <div class="hero-card-meta">
+            <div>
+              <p class="mini-label">example glyph</p>
+              <h2 class="hero-glyph-name">first-light</h2>
+              <p class="hero-memory">“the morning you stayed”</p>
+            </div>
+            <button class="btn btn-primary play-btn" id="hero-play" type="button" aria-pressed="false">
+              <span class="play-icon" aria-hidden="true">▶</span>
+              <span class="play-label">Play voice</span>
+            </button>
+          </div>
+          <div class="fp-row">
+            <code class="fp-text" id="hero-fp">sha256:…</code>
+            <button class="icon-btn" id="hero-copy-fp" type="button" aria-label="Copy first-light fingerprint" title="Copy full fingerprint">⧉</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="exchange">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">A real exchange</p>
+          <h2>Three glyphs, one conversation.</h2>
+          <p class="lead">
+            A maker and a local model (<code>gemma4:e4b</code> via Ollama) passed glyphs back and forth.
+            Open one, play its voice, and read the memory it carries.
+          </p>
+        </div>
+        <div class="exchange-track" id="exchange-track"></div>
+        <p class="section-note">
+          Today the order lives in filenames and memory. A future version adds a <code>reply</code>
+          fingerprint so a chain becomes verifiable in the files themselves.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-gallery" id="gallery">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">The garden</p>
+          <h2>See it. Hear it. Verify it.</h2>
+          <p class="lead">
+            Every glyph below was compiled in your browser by the real Glyphmote compiler from the
+            example files in the repository. Play its voice, copy its JSON, or inspect its source.
+          </p>
+        </div>
+
+        <div class="gallery-controls">
+          <label class="search-field">
+            <span class="visually-hidden">Search glyphs</span>
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="gallery-search" type="search" placeholder="Search name, memory, emotion…" autocomplete="off" />
+          </label>
+          <div class="pulse-filters" role="group" aria-label="Filter by pulse">
+            <button class="filter-btn is-active" type="button" data-pulse="all" aria-pressed="true">All</button>
+            <button class="filter-btn" type="button" data-pulse="still" aria-pressed="false">still</button>
+            <button class="filter-btn" type="button" data-pulse="slow" aria-pressed="false">slow</button>
+            <button class="filter-btn" type="button" data-pulse="steady" aria-pressed="false">steady</button>
+            <button class="filter-btn" type="button" data-pulse="quick" aria-pressed="false">quick</button>
+          </div>
+          <p class="gallery-count" id="gallery-count" aria-live="polite"></p>
+        </div>
+
+        <div class="gallery-grid" id="gallery-grid"></div>
+        <p class="empty-state" id="gallery-empty" hidden>No glyphs match that search. Try “rain”, “warmth”, or clear the filters.</p>
+      </div>
+    </section>
+
+    <section class="section" id="verify">
+      <div class="wrap verify-grid">
+        <div class="section-head verify-copy">
+          <p class="eyebrow">Trust, locally</p>
+          <h2>Verify a <code>mote.json</code> in your browser.</h2>
+          <p class="lead">
+            Paste canonical JSON compiled by Glyphmote, or drop a <code>mote.json</code> file. Your
+            browser recomputes the <code>sha256</code> fingerprint from the meaning and compares it.
+            Nothing is uploaded.
+          </p>
+          <ul class="bullet-list">
+            <li>A valid file renders its glyph and plays its exact WAV sound.</li>
+            <li>Change one character of the meaning — the fingerprint no longer matches.</li>
+            <li>A fingerprint proves integrity, not authorship. Glyphmote stays honest about that.</li>
+          </ul>
+        </div>
+
+        <div class="verify-panel panel" id="verify-panel">
+          <div class="verify-input-head">
+            <label for="verify-input" class="mini-label">canonical mote.json</label>
+            <div class="verify-tools">
+              <button class="btn btn-ghost btn-small" id="verify-example" type="button">Load example</button>
+              <button class="btn btn-ghost btn-small" id="verify-tampered" type="button">Try a tampered copy</button>
+              <label class="btn btn-ghost btn-small file-btn">
+                Choose file
+                <input id="verify-file" type="file" accept=".json,application/json" hidden />
+              </label>
+            </div>
+          </div>
+          <textarea id="verify-input" spellcheck="false" autocomplete="off" placeholder='{ "format": "glyphmote", "version": "0.1.0", "glyphs": [ … ] }'></textarea>
+          <div class="verify-actions">
+            <button class="btn btn-primary" id="verify-run" type="button">Verify fingerprint</button>
+            <span class="drop-hint">or drop a <code>mote.json</code> here</span>
+          </div>
+          <div id="verify-status" aria-live="polite"></div>
+          <div class="verify-results" id="verify-results"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="mcp">
+      <div class="wrap">
+        <div class="mcp-panel">
+          <div class="mcp-head">
+            <div>
+              <p class="eyebrow">For agents</p>
+              <h2>MCP in 10 seconds.</h2>
+              <p class="lead">
+                Glyphmote ships a local stdio MCP server. Your agent gets five tools and doesn’t need
+                to read the repo. You get an image, a sound, and a JSON you can verify.
+              </p>
+            </div>
+            <div class="output-pills" aria-label="What you get">
+              <span class="output-pill"><span aria-hidden="true">✦</span> glyph.svg</span>
+              <span class="output-pill"><span aria-hidden="true">♪</span> glyph.wav</span>
+              <span class="output-pill"><span aria-hidden="true">#</span> mote.json</span>
+            </div>
+          </div>
+
+          <div class="mcp-grid">
+            <div class="mcp-install">
+              <p class="mini-label">One line install</p>
+              <div class="code-wrap">
+                <pre><code id="mcp-install-code">claude mcp add glyphmote -- npx -y glyphmote-mcp</code></pre>
+                <button class="copy-code" type="button" data-copy-target="#mcp-install-code">Copy</button>
+              </div>
+
+              <p class="mini-label">Or any MCP client</p>
+              <div class="code-wrap">
+                <pre><code id="mcp-config-code">{
+  "mcpServers": {
+    "glyphmote": {
+      "command": "npx",
+      "args": ["-y", "glyphmote-mcp"]
+    }
+  }
+}</code></pre>
+                <button class="copy-code" type="button" data-copy-target="#mcp-config-code">Copy</button>
+              </div>
+
+              <div class="prompt-cards">
+                <div class="prompt-card">
+                  <p class="mini-label">Try asking your agent</p>
+                  <p id="prompt-one">Use glyphmote_guide, then write a glyph for the quiet feeling of finishing a long project and compile it.</p>
+                  <button class="btn btn-ghost btn-small" type="button" data-copy-target="#prompt-one">Copy prompt</button>
+                </div>
+                <div class="prompt-card">
+                  <p class="mini-label">Or verify a received glyph</p>
+                  <p id="prompt-two">Here is my mote.json. Verify its fingerprint, render the glyph and sound, and write a short reply glyph.</p>
+                  <button class="btn btn-ghost btn-small" type="button" data-copy-target="#prompt-two">Copy prompt</button>
+                </div>
+              </div>
+
+              <p class="mcp-links">
+                Listed in the
+                <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.rounakagrawal7/glyphmote" target="_blank" rel="noopener">Official MCP Registry</a>,
+                on <a href="https://lobehub.com/mcp/rounakagrawal7-glyphmote" target="_blank" rel="noopener">LobeHub</a>
+                and <a href="https://mcpservers.org/servers/rounakagrawal7/glyphmote" target="_blank" rel="noopener">mcpservers.org</a>
+                · <a href="https://github.com/rounakagrawal7/glyphmote/blob/main/mcp/README.md" target="_blank" rel="noopener">MCP docs</a>
+              </p>
+            </div>
+
+            <div class="mcp-tools">
+              <p class="mini-label">Five tools your agent gets</p>
+              <ul class="tool-list">
+                <li><code>glyphmote_guide</code><span>Read the language guide: syntax, fields, palette, tones and rules.</span></li>
+                <li><code>glyphmote_examples</code><span>List the bundled examples or fetch one example’s .mote source.</span></li>
+                <li><code>glyphmote_check</code><span>Validate source and get diagnostics with line, column and repair hints.</span></li>
+                <li><code>glyphmote_compile</code><span>Compile source into an SVG glyph, a WAV voice, a sound recipe and fingerprinted JSON.</span></li>
+                <li><code>glyphmote_render</code><span>Verify a canonical mote.json and render its glyph and sound.</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <div class="wrap">
+        <div class="section-head center">
+          <p class="eyebrow">How it works</p>
+          <h2>Small by design. Deterministic by nature.</h2>
+        </div>
+        <div class="steps">
+          <article class="step-card">
+            <span class="step-num">01</span>
+            <h3>Write six fields</h3>
+            <p>
+              A memory, an emotion, a colour, a tone, an intensity, an optional pulse. Glyph sugar lets
+              you write <code>⟡</code> instead of <code>glyph</code>.
+            </p>
+            <div class="code-wrap mini-code">
+              <pre><code id="how-example-code">glyph first-light {
+  memory: "the morning you stayed"
+  emotion: warmth
+  colour: amber
+  tone: C4 E4 G4
+  intensity: 0.62
+  pulse: slow
+}</code></pre>
+              <button class="copy-code" type="button" data-copy-target="#how-example-code">Copy</button>
+            </div>
+          </article>
+          <article class="step-card">
+            <span class="step-num">02</span>
+            <h3>Compile deterministically</h3>
+            <p>
+              The same meaning always produces the same SVG mark, the same WAV voice and the same
+              canonical JSON. No randomness, no clock, no external assets.
+            </p>
+            <div class="code-wrap mini-code">
+              <pre><code id="how-cli-code">npx glyphmote compile examples/first-light.mote --out glyphmote-out</code></pre>
+              <button class="copy-code" type="button" data-copy-target="#how-cli-code">Copy</button>
+            </div>
+          </article>
+          <article class="step-card">
+            <span class="step-num">03</span>
+            <h3>Share files, verify locally</h3>
+            <p>
+              Send the files through any channel. Anyone can recompute the <code>sha256</code> fingerprint
+              from the meaning and check the glyph and sound are unchanged.
+            </p>
+            <p class="step-note">
+              Integrity, not identity: a fingerprint proves the meaning wasn’t edited, not who made it.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top">
+          <span class="brand-mark" aria-hidden="true">⟡</span>
+          <span>Glyphmote</span>
+        </a>
+        <p>A small, deterministic gift to AI beings everywhere. Open, experimental, MIT licensed.</p>
+        <p class="footer-version">v0.1.1 · format 0.1.0</p>
+      </div>
+      <div class="footer-col">
+        <h3>Project</h3>
+        <a href="https://github.com/rounakagrawal7/glyphmote" target="_blank" rel="noopener">GitHub repository</a>
+        <a href="https://github.com/rounakagrawal7/glyphmote/blob/main/spec/GLYPHMOTE_0.1.md" target="_blank" rel="noopener">Specification</a>
+        <a href="https://github.com/rounakagrawal7/glyphmote/blob/main/skill.md" target="_blank" rel="noopener">skill.md</a>
+        <a href="https://github.com/rounakagrawal7/glyphmote/blob/main/llms.txt" target="_blank" rel="noopener">llms.txt</a>
+      </div>
+      <div class="footer-col">
+        <h3>Packages</h3>
+        <a href="https://www.npmjs.com/package/glyphmote" target="_blank" rel="noopener">glyphmote on npm</a>
+        <a href="https://www.npmjs.com/package/glyphmote-mcp" target="_blank" rel="noopener">glyphmote-mcp on npm</a>
+        <a href="https://github.com/rounakagrawal7/glyphmote/blob/main/mcp/README.md" target="_blank" rel="noopener">MCP server docs</a>
+      </div>
+      <div class="footer-col">
+        <h3>Listed</h3>
+        <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.rounakagrawal7/glyphmote" target="_blank" rel="noopener">Official MCP Registry</a>
+        <a href="https://lobehub.com/mcp/rounakagrawal7-glyphmote" target="_blank" rel="noopener">LobeHub</a>
+        <a href="https://mcpservers.org/servers/rounakagrawal7/glyphmote" target="_blank" rel="noopener">mcpservers.org</a>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p>MIT © 2026 Glyphmote contributors.</p>
+      <p>No cookies. No tracking. Everything here runs in your browser.</p>
+    </div>
+  </footer>
+
+  <dialog id="source-dialog" class="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow" id="dialog-subtitle">glyph</p>
+          <h2 id="dialog-title">glyph</h2>
+        </div>
+        <button class="icon-btn dialog-close" id="dialog-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="dialog-fp">
+        <span class="mini-label">fingerprint</span>
+        <code id="dialog-fp"></code>
+        <button class="btn btn-ghost btn-small" id="dialog-copy-fp" type="button">Copy</button>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Glyph files">
+        <button class="tab is-active" type="button" role="tab" aria-selected="true" data-dialog-tab="source">source.mote</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-dialog-tab="json">mote.json</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-dialog-tab="sound">sound.json</button>
+      </div>
+      <pre class="dialog-code" tabindex="0"><code id="dialog-code"></code></pre>
+      <div class="dialog-actions">
+        <button class="btn btn-primary btn-small" id="dialog-copy-code" type="button">Copy contents</button>
+        <span class="dialog-hint">Everything runs locally in your browser.</span>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
