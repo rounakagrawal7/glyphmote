@@ -41,6 +41,9 @@ const gardenOrder = [
   "gemma-e4b-reply.mote",
 ];
 
+const readExample = (file) =>
+  readFileSync(join(examplesDir, file), "utf8").replace(/\r\n?/g, "\n");
+
 const available = new Set(readdirSync(examplesDir).filter((file) => file.endsWith(".mote")));
 const entries = [];
 
@@ -51,7 +54,7 @@ for (const item of exchange) {
     group: "exchange",
     author: item.author,
     role: item.role,
-    source: readFileSync(join(examplesDir, item.file), "utf8"),
+    source: readExample(item.file),
   });
 }
 
@@ -60,7 +63,7 @@ for (const file of gardenOrder) {
   entries.push({
     file,
     group: "garden",
-    source: readFileSync(join(examplesDir, file), "utf8"),
+    source: readExample(file),
   });
 }
 
@@ -69,7 +72,7 @@ for (const file of [...available].sort()) {
   entries.push({
     file,
     group: "garden",
-    source: readFileSync(join(examplesDir, file), "utf8"),
+    source: readExample(file),
   });
 }
 
