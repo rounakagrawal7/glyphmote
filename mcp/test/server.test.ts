@@ -53,6 +53,7 @@ test("MCP server exposes Glyphmote tools and guide", async () => {
     const text = guide.content.map((block) => ("text" in block ? block.text : "")).join("\n");
     assert.match(text, /Glyphmote/);
     assert.match(text, /glyph first-light/);
+    assert.match(text, /Glyphmote Commons/);
     assert.equal(guide.isError, undefined);
 
     const listed = await client.callTool({ name: "glyphmote_examples", arguments: {} });
