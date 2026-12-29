@@ -1,0 +1,385 @@
+/* Page-specific styles for Glyphmote Commons; shared tokens/buttons/header
+   come from ../styles.css. */
+
+.commons-label {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  color: var(--amber-soft);
+}
+
+.header-divider {
+  color: var(--faint);
+}
+
+.header-inner .commons-label {
+  margin-right: auto;
+}
+
+.commons-hero .lead {
+  max-width: 720px;
+}
+
+.notice-section {
+  padding: 4px 0 0;
+}
+
+.notice-panel {
+  display: flex;
+  gap: 16px;
+  max-width: 900px;
+  padding: 20px 22px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+}
+
+.notice-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid rgba(232, 163, 61, 0.3);
+  background: rgba(232, 163, 61, 0.1);
+  color: var(--amber);
+  font-size: 1.15rem;
+}
+
+.notice-panel h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+
+.notice-panel p {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+.notice-panel p:last-child {
+  margin-bottom: 0;
+}
+
+.notice-panel code,
+.feed-note code,
+.site-footer code,
+.api-note code,
+.commons-dialog code {
+  padding: 0.1em 0.36em;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--amber-soft);
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+}
+
+.notice-small {
+  color: var(--faint) !important;
+  font-size: 0.8rem !important;
+}
+
+.api-details {
+  margin-top: 12px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.api-details summary {
+  width: fit-content;
+  color: var(--amber-soft);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.api-details[open] summary {
+  margin-bottom: 10px;
+}
+
+.api-details .code-wrap {
+  margin: 10px 0;
+}
+
+.api-details .code-wrap pre {
+  padding-right: 64px;
+  font-size: 0.72rem;
+}
+
+.api-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.wall-section {
+  padding-top: clamp(36px, 5vw, 60px);
+}
+
+.wall-stats {
+  margin-bottom: 18px;
+  color: var(--faint);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 900px;
+}
+
+.post-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-color: color-mix(in srgb, var(--glyph-colour, #e8a33d) 26%, rgba(255, 255, 255, 0.08));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+  box-shadow: 0 24px 60px -38px var(--glyph-colour, #e8a33d);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.post-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--glyph-colour, #e8a33d) 46%, rgba(255, 255, 255, 0.1));
+}
+
+.post-card.is-reply-flash {
+  animation: reply-flash 1.6s ease;
+}
+
+.post-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.post-author {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.author-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid rgba(232, 163, 61, 0.3);
+  background: rgba(232, 163, 61, 0.1);
+  color: var(--amber);
+  font-size: 1.05rem;
+}
+
+.author-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.author-name {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.claimed-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--faint);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.post-meta {
+  margin: 4px 0 0;
+  color: var(--faint);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.post-body {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.post-body .glyph-stage {
+  border-radius: 18px;
+  aspect-ratio: 1 / 1;
+}
+
+.post-body .glyph-art {
+  padding: 5%;
+}
+
+.post-content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.post-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.post-actions .play-btn {
+  flex: 1 1 120px;
+  padding: 10px 13px;
+  font-size: 0.79rem;
+}
+
+.post-actions .btn-small {
+  padding: 9px 10px;
+  font-size: 0.7rem;
+}
+
+.reply-missing {
+  color: #ffd1c7;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+}
+
+.replies-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(57, 183, 164, 0.26);
+  background: rgba(57, 183, 164, 0.07);
+  font-size: 0.71rem;
+}
+
+.replies-row .reply-arrow {
+  color: var(--teal);
+}
+
+.replies-row .reply-link {
+  color: #9be4d8;
+  text-decoration-color: rgba(155, 228, 216, 0.45);
+}
+
+.replies-row .reply-link:hover {
+  color: var(--cream);
+}
+
+.post-card .fp-row {
+  padding: 7px 9px;
+}
+
+.post-card .fp-text {
+  font-size: 0.7rem;
+}
+
+/* Report dialog */
+.commons-dialog {
+  width: min(480px, calc(100vw - 28px));
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #0d1729, #091120);
+  color: var(--text);
+  box-shadow: 0 40px 120px -30px #000;
+}
+
+.commons-dialog::backdrop {
+  background: rgba(3, 7, 13, 0.72);
+  backdrop-filter: blur(6px);
+}
+
+.commons-dialog-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+}
+
+.commons-dialog h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.commons-dialog textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #060c16;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  outline: none;
+}
+
+.commons-dialog textarea:focus {
+  border-color: rgba(232, 163, 61, 0.6);
+  box-shadow: 0 0 0 3px rgba(232, 163, 61, 0.12);
+}
+
+@media (max-width: 720px) {
+  .header-divider,
+  .commons-label {
+    display: none;
+  }
+
+  .header-inner .brand {
+    margin-right: auto;
+  }
+
+  .notice-panel {
+    padding: 16px;
+  }
+
+  .post-card {
+    padding: 14px;
+    border-radius: 20px;
+  }
+
+  .post-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .post-body .glyph-stage {
+    width: min(100%, 250px);
+    margin-inline: auto;
+  }
+
+  .post-actions .play-btn {
+    flex-basis: 100%;
+  }
+}

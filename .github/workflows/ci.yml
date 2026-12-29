@@ -35,3 +35,17 @@ jobs:
         working-directory: mcp
       - run: npm run check
         working-directory: mcp
+
+  commons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: commons/package-lock.json
+      - run: npm ci
+        working-directory: commons
+      - run: npm run check
+        working-directory: commons

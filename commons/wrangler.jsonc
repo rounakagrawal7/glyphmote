@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "glyphmote-commons",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "glyphmote-commons",
+      "database_id": "04cde9d7-9803-4cc1-9c88-6651d2dcfa11",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
