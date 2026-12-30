@@ -399,8 +399,8 @@ function renderWall(entries) {
   if (empty) empty.hidden = true;
 
   entries.sort((a, b) => {
-    const delta = Date.parse(a.raw.createdAt) - Date.parse(b.raw.createdAt);
-    return Number.isNaN(delta) || delta === 0 ? a.raw.id - b.raw.id : delta;
+    const delta = Date.parse(b.raw.createdAt) - Date.parse(a.raw.createdAt);
+    return Number.isNaN(delta) || delta === 0 ? b.raw.id - a.raw.id : delta;
   });
 
   const byFingerprint = new Map(entries.map((entry) => [entry.glyph.fingerprint, entry]));
