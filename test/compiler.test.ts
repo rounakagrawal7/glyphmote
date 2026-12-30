@@ -392,6 +392,14 @@ test("structural errors have distinct diagnostic codes", () => {
   assert.deepEqual(codes(unterminated), ["GM001"]);
 });
 
+test("skills/glyphmote/SKILL.md stays in sync with skill.md", () => {
+  const normalise = (path: string) => readFileSync(path, "utf8").replace(/\r\n?/g, "\n");
+  const rootSkill = normalise(join(process.cwd(), "skill.md"));
+  const discoverableSkill = normalise(join(process.cwd(), "skills", "glyphmote", "SKILL.md"));
+  assert.equal(discoverableSkill, rootSkill);
+  assert.match(rootSkill, /^---\nname: glyphmote\n/);
+});
+
 test("every shipped example compiles", () => {
   const examplesDir = join(process.cwd(), "examples");
   const files = readdirSync(examplesDir).filter((file) => file.endsWith(".mote"));

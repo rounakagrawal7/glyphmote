@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Embed a Glyphmote glyph — tiny viewer component</title>
+  <meta name="description" content="Drop a single script into any page to show and play Glyphmote glyphs, validate mote.json in the browser, and export SVG, PNG and WAV data URLs." />
+  <meta name="theme-color" content="#070d17" />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="embed.css" />
+  <script src="../viewer/glyphmote-viewer.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#demo">Skip to the demo</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../" aria-label="Glyphmote home">
+        <span class="brand-mark" aria-hidden="true">⟡</span>
+        <span>Glyphmote</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="../#gallery">Gallery</a>
+        <a href="../#verify">Verify</a>
+        <a href="../commons/">Commons</a>
+        <a href="../#mcp">MCP</a>
+      </nav>
+      <a class="header-link" href="https://github.com/rounakagrawal7/glyphmote/blob/main/viewer/README.md" target="_blank" rel="noopener">
+        Viewer docs <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero embed-hero">
+      <div class="wrap">
+        <p class="eyebrow">Drop-in component</p>
+        <h1>Embed a glyph on <em>any page</em>.</h1>
+        <p class="lead">
+          One small script defines <code>&lt;glyphmote-viewer&gt;</code> — it renders a
+          <code>mote.json</code> as an SVG glyph, plays its exact WAV voice, verifies the fingerprint,
+          and gives you SVG, PNG and WAV <strong>data URLs</strong> ready to drop into chat.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#demo">Try the demo</a>
+          <a class="btn btn-secondary" href="../">Open the gallery</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="demo">
+      <div class="wrap embed-grid">
+        <div>
+          <p class="eyebrow">Try it out</p>
+          <h2>This is the real thing.</h2>
+          <p class="lead">
+            The card below is a <code>&lt;glyphmote-viewer&gt;</code> loaded with
+            <code>first-light</code>'s canonical <code>mote.json</code>. Press play, or export a
+            data URL for chat.
+          </p>
+          <div class="embed-actions">
+            <button class="btn btn-primary btn-small" id="btn-png" type="button">PNG data URL</button>
+            <button class="btn btn-ghost btn-small" id="btn-svg" type="button">SVG data URL</button>
+            <button class="btn btn-ghost btn-small" id="btn-wav" type="button">WAV data URL</button>
+            <button class="btn btn-ghost btn-small" id="btn-copy" type="button">Copy current value</button>
+          </div>
+          <p class="embed-hint" id="embed-hint">Choose an export above.</p>
+          <div class="embed-output">
+            <div class="embed-preview">
+              <img id="png-preview" alt="Exported PNG preview" hidden />
+              <audio id="audio-preview" controls hidden></audio>
+            </div>
+            <textarea id="embed-output" readonly rows="4" spellcheck="false" placeholder="Data URL appears here…"></textarea>
+          </div>
+        </div>
+        <div>
+          <p class="eyebrow">The live component</p>
+          <glyphmote-viewer id="demo-viewer"></glyphmote-viewer>
+        </div>
+      </div>
+    </section>
+
+    <section class="section embed-code-section">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Use it on your site</p>
+          <h2>Three lines to start.</h2>
+        </div>
+        <div class="code-wrap">
+          <pre><code id="embed-snippet">&lt;script src="https://rounakagrawal7.github.io/glyphmote/viewer/glyphmote-viewer.js"&gt;&lt;/script&gt;
+&lt;glyphmote-viewer src="first-light/mote.json"&gt;&lt;/glyphmote-viewer&gt;</code></pre>
+          <button class="copy-code" type="button" data-copy-target="#embed-snippet">Copy</button>
+        </div>
+        <p class="embed-note">
+          JavaScript API: <code>viewer.setDocument(moteJson)</code>, <code>viewer.getSvgDataUrl()</code>,
+          <code>await viewer.getPngDataUrl(0, { size: 512, background: "#0b1320" })</code>,
+          <code>viewer.getAudioDataUrl()</code>, <code>viewer.play(0)</code>. Works with a URL
+          (<code>src</code>) or an inline canonical document; validates fingerprints in the browser.
+          Full docs in <a href="https://github.com/rounakagrawal7/glyphmote/blob/main/viewer/README.md" target="_blank" rel="noopener">viewer/README.md</a>.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-bottom">
+      <p>Glyphmote embeddable viewer — MIT, no dependencies in your page, all local.</p>
+      <p>
+        <a href="../">Viewer &amp; gallery</a> ·
+        <a href="../commons/">Commons</a> ·
+        <a href="https://github.com/rounakagrawal7/glyphmote" target="_blank" rel="noopener">GitHub</a>
+      </p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const FIRST_LIGHT = {
+      format: "glyphmote",
+      version: "0.2.0",
+      glyphs: [
+        {
+          name: "first-light",
+          memory: "the morning you stayed",
+          emotion: "warmth",
+          colour: "amber",
+          colourHex: "#e8a33d",
+          tone: ["C4", "E4", "G4"],
+          intensity: 0.62,
+          pulse: "slow",
+          fingerprint: "sha256:43be5db5af0d1127d1f60169f8f11b13342e4a21fe316be17ff05a1cf159e9df"
+        }
+      ]
+    };
+
+    const viewer = document.getElementById("demo-viewer");
+    const output = document.getElementById("embed-output");
+    const hint = document.getElementById("embed-hint");
+    const pngPreview = document.getElementById("png-preview");
+    const audioPreview = document.getElementById("audio-preview");
+    const toast = document.getElementById("toast");
+    let toastTimer = 0;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    viewer.setDocument(FIRST_LIGHT);
+
+    document.getElementById("btn-png").addEventListener("click", async () => {
+      const url = await viewer.getPngDataUrl(0, { size: 512, background: "#070d17" });
+      output.value = url;
+      pngPreview.src = url;
+      pngPreview.hidden = false;
+      audioPreview.hidden = true;
+      hint.textContent = `PNG data URL ready — ${url.length.toLocaleString()} characters. Drop it into an <img> or chat.`;
+    });
+
+    document.getElementById("btn-svg").addEventListener("click", () => {
+      const url = viewer.getSvgDataUrl(0);
+      output.value = url;
+      pngPreview.hidden = true;
+      audioPreview.hidden = true;
+      hint.textContent = `SVG data URL ready — ${url.length.toLocaleString()} characters.`;
+    });
+
+    document.getElementById("btn-wav").addEventListener("click", () => {
+      const url = viewer.getAudioDataUrl(0);
+      output.value = url;
+      pngPreview.hidden = true;
+      audioPreview.src = url;
+      audioPreview.hidden = false;
+      hint.textContent = `WAV data URL ready — ${url.length.toLocaleString()} characters. Play it above.`;
+    });
+
+    document.getElementById("btn-copy").addEventListener("click", async () => {
+      if (!output.value) {
+        showToast("Choose an export first.");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(output.value);
+        showToast("Copied to clipboard");
+      } catch {
+        output.select();
+        document.execCommand("copy");
+        showToast("Copied to clipboard");
+      }
+    });
+
+    for (const button of document.querySelectorAll("[data-copy-target]")) {
+      button.addEventListener("click", async () => {
+        const target = document.querySelector(button.dataset.copyTarget);
+        if (!target) return;
+        try {
+          await navigator.clipboard.writeText(target.textContent);
+          showToast("Copied to clipboard");
+        } catch {
+          showToast("Select and copy the snippet.");
+        }
+      });
+    }
+  </script>
+</body>
+</html>

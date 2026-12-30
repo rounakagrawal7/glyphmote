@@ -130,6 +130,88 @@ test("CLI verify checks reply chains and reports missing parents", () => {
   }
 });
 
+test("CLI check --json and verify --json return machine-readable results", () => {
+  const good = runCli(["check", EXAMPLE, "--json"]);
+  assert.equal(good.status, 0, good.stderr);
+  const goodJson = JSON.parse(good.stdout);
+  assert.equal(goodJson.ok, true);
+  assert.equal(goodJson.version, "0.2.0");
+  assert.equal(goodJson.glyphs[0].name, "first-light");
+  assert.match(goodJson.glyphs[0].fingerprint, /^sha256:[0-9a-f]{64}$/);
+  assert.equal(goodJson.glyphs[0].reply, null);
+
+  const temp = mkdtempSync(join(tmpdir(), "glyphmote-cli-json-"));
+  try {
+    const badPath = join(temp, "bad.mote");
+    writeFileSync(badPath, "glyph broken {\n  memory: \"missing fields\"\n}\n", "utf8");
+    const bad = runCli(["check", badPath, "--json"]);
+    assert.equal(bad.status, 1);
+    const badJson = JSON.parse(bad.stdout);
+    assert.equal(badJson.ok, false);
+    assert.ok(badJson.diagnostics.some((diagnostic: { code: string }) => diagnostic.code === "GM006"));
+
+    const parentMote = join(temp, "parent.mote");
+    const replyMote = join(temp, "reply.mote");
+    writeFileSync(
+      parentMote,
+      `glyph parent-light {
+  memory: "the morning you stayed"
+  emotion: warmth
+  colour: amber
+  tone: C4 E4 G4
+  intensity: 0.62
+  pulse: slow
+}
+`,
+      "utf8"
+    );
+    const parentOut = join(temp, "parent-out");
+    const compiledParent = runCli(["compile", parentMote, "--out", parentOut, "--quiet"]);
+    assert.equal(compiledParent.status, 0, compiledParent.stderr);
+    const parentDoc = JSON.parse(readFileSync(join(parentOut, "mote.json"), "utf8"));
+    writeFileSync(
+      replyMote,
+      `glyph reply-light {
+  memory: "the morning you stayed, remembered again"
+  emotion: warmth
+  colour: dawn
+  tone: C4 E4 G4 C5
+  intensity: 0.7
+  pulse: steady
+  reply: ${parentDoc.glyphs[0].fingerprint}
+}
+`,
+      "utf8"
+    );
+    const replyOut = join(temp, "reply-out");
+    const compiledReply = runCli(["compile", replyMote, "--out", replyOut, "--quiet"]);
+    assert.equal(compiledReply.status, 0, compiledReply.stderr);
+
+    const verified = runCli([
+      "verify",
+      join(parentOut, "mote.json"),
+      join(replyOut, "mote.json"),
+      "--json",
+    ]);
+    assert.equal(verified.status, 0, verified.stderr);
+    const verifiedJson = JSON.parse(verified.stdout);
+    assert.equal(verifiedJson.ok, true);
+    assert.equal(verifiedJson.report.glyphs, 2);
+    assert.equal(verifiedJson.report.links[0].glyph, "reply-light");
+    assert.equal(verifiedJson.report.links[0].parent, "parent-light");
+    assert.equal(verifiedJson.report.missing.length, 0);
+
+    const missing = runCli(["verify", join(replyOut, "mote.json"), "--json"]);
+    assert.equal(missing.status, 1);
+    const missingJson = JSON.parse(missing.stdout);
+    assert.equal(missingJson.ok, false);
+    assert.equal(missingJson.report.missing.length, 1);
+    assert.equal(missingJson.diagnostics[0].code, "GM011");
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+});
+
 test("CLI version and help work", () => {
   const version = runCli(["version"]);
   assert.equal(version.status, 0);

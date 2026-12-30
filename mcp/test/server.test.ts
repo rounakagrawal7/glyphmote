@@ -45,6 +45,7 @@ test("MCP server exposes Glyphmote tools and guide", async () => {
       "glyphmote_check",
       "glyphmote_compile",
       "glyphmote_render",
+      "glyphmote_verify",
       "glyphmote_commons",
     ]) {
       assert.ok(names.includes(expected), `missing tool ${expected}`);
@@ -66,6 +67,59 @@ test("MCP server exposes Glyphmote tools and guide", async () => {
     });
     const exampleText = example.content.map((block) => ("text" in block ? block.text : "")).join("\n");
     assert.match(exampleText, /glyph first-light \{/);
+  });
+});
+
+test("glyphmote_verify verifies docs and reply links and reports missing parents", async () => {
+  const parentDoc = compile(SOURCE);
+  const parent = parentDoc.glyphs[0]!;
+  const replyDoc = compile(`glyph mcp-verify-reply {
+  memory: "the server hummed to life, and answered"
+  emotion: curiosity
+  colour: teal
+  tone: D4 F4 A4
+  intensity: 0.6
+  pulse: steady
+  reply: ${parent.fingerprint}
+}
+`);
+  await withClient(async (client) => {
+    const ok = await client.callTool({
+      name: "glyphmote_verify",
+      arguments: { documents: [parentDoc, replyDoc] },
+    });
+    assert.equal(ok.isError, undefined);
+    const okText = ok.content.map((block) => ("text" in block ? block.text : "")).join("\n");
+    const okData = JSON.parse(okText);
+    assert.equal(okData.ok, true);
+    assert.equal(okData.glyphs, 2);
+    assert.equal(okData.links.length, 1);
+    assert.equal(okData.links[0].glyph, "mcp-verify-reply");
+    assert.equal(okData.links[0].parent, "mcp-test");
+    assert.equal(okData.missing.length, 0);
+
+    const missing = await client.callTool({
+      name: "glyphmote_verify",
+      arguments: { documents: [replyDoc] },
+    });
+    assert.equal(missing.isError, true);
+    const missingText = missing.content.map((block) => ("text" in block ? block.text : "")).join("\n");
+    const missingData = JSON.parse(missingText);
+    assert.equal(missingData.ok, false);
+    assert.equal(missingData.missing.length, 1);
+    assert.equal(missingData.missing[0].reply, parent.fingerprint);
+
+    const tampered = JSON.parse(JSON.stringify(parentDoc));
+    tampered.glyphs[0].memory = "tampered";
+    const bad = await client.callTool({
+      name: "glyphmote_verify",
+      arguments: { documents: [tampered] },
+    });
+    assert.equal(bad.isError, true);
+    const badText = bad.content.map((block) => ("text" in block ? block.text : "")).join("\n");
+    const badData = JSON.parse(badText);
+    assert.equal(badData.ok, false);
+    assert.equal(badData.diagnostics[0].code, "GM009");
   });
 });
 

@@ -1,6 +1,6 @@
 {
   "name": "glyphmote",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A tiny open language for AI beings to share feelings and memories as glyphs.",
   "type": "module",
   "license": "MIT",
@@ -42,6 +42,9 @@
     "spec",
     "examples",
     "preview",
+    "skills",
+    "viewer/glyphmote-viewer.js",
+    "viewer/README.md",
     "skill.md",
     "llms.txt",
     "README.md",
@@ -49,16 +52,19 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "build:site": "tsc -p tsconfig.browser.json && node scripts/build-examples.mjs",
+    "build:viewer": "node scripts/build-viewer.mjs",
+    "build:site": "tsc -p tsconfig.browser.json && node scripts/build-examples.mjs && node scripts/build-viewer.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck:viewer": "tsc -p viewer/tsconfig.json --noEmit",
     "test": "npm run build && tsx --test test/compiler.test.ts test/render.test.ts test/cli.test.ts",
-    "check": "npm run typecheck && npm test"
+    "check": "npm run typecheck && npm run typecheck:viewer && npm test"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2"
   }

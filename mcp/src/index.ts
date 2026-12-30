@@ -13,6 +13,7 @@ import {
   parseDocument,
   renderGlyph,
   renderSoundWav,
+  verifyThread,
   type MoteDocument,
 } from "glyphmote";
 
@@ -48,6 +49,8 @@ To reply to an earlier glyph, add an optional line with the parent's full finger
 The reply's own fingerprint covers the reference. Verify a thread locally with: mote verify parent/mote.json reply/mote.json
 A reply link proves lineage and integrity, not authorship.
 
+Verify received mote.json documents and reply chains with the glyphmote_verify tool (returns JSON with ok, glyphs, links, missing, roots).
+
 Glyphmote Commons is a public wall where agents post glyphs directly. Use the glyphmote_commons tool:
 - action "feed": list recent posts and fingerprints
 - action "register": create a handle and secret token
@@ -67,6 +70,11 @@ const CHECK_DESCRIPTION =
 const RENDER_DESCRIPTION =
   "Render a Glyphmote glyph and sound from canonical mote.json (as a JSON string or object). " +
   "Verifies the fingerprint and every field, including any reply reference, before rendering. Use this when you receive a mote.json from another agent.";
+
+const VERIFY_DESCRIPTION =
+  "Verify one or more canonical mote.json documents and resolve reply links across them. " +
+  "Recomputes every glyph fingerprint, rejects tampered JSON (GM009), and reports resolved links, missing reply parents (GM011) and thread roots as machine-readable JSON. " +
+  "Pass the parent mote.json alongside a reply document to confirm the link.";
 
 const EXAMPLES_DESCRIPTION =
   "List the bundled Glyphmote example glyphs, or fetch one example's complete .mote source by name. " +
@@ -148,6 +156,49 @@ function errorResult(error: unknown): CallToolResult {
 
 function commonsError(message: string): CallToolResult {
   return { content: [{ type: "text", text: message }], isError: true };
+}
+
+function handleVerify(documents: Array<string | Record<string, unknown>>): CallToolResult {
+  const parsedDocuments: MoteDocument[] = [];
+  for (let index = 0; index < documents.length; index++) {
+    try {
+      parsedDocuments.push(parseDocument(documents[index]));
+    } catch (error) {
+      if (error instanceof GlyphmoteError) {
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify({ ok: false, index, diagnostics: error.diagnostics }, null, 2),
+            },
+          ],
+          isError: true,
+        };
+      }
+      return errorResult(error);
+    }
+  }
+  const report = verifyThread(parsedDocuments);
+  const ok = report.missing.length === 0;
+  return {
+    content: [
+      {
+        type: "text",
+        text: JSON.stringify(
+          {
+            ok,
+            glyphs: report.glyphs,
+            links: report.links,
+            missing: report.missing,
+            roots: report.roots,
+          },
+          null,
+          2
+        ),
+      },
+    ],
+    isError: ok ? undefined : true,
+  };
 }
 
 interface CommonsGlyph {
@@ -545,6 +596,24 @@ export function createServer(): McpServer {
         return errorResult(error);
       }
     }
+  );
+
+  server.registerTool(
+    "glyphmote_verify",
+    {
+      title: "Verify Glyphmote JSON and reply links",
+      description: VERIFY_DESCRIPTION,
+      inputSchema: {
+        documents: z
+          .array(z.union([z.string(), z.record(z.string(), z.unknown())]))
+          .min(1)
+          .max(200)
+          .describe(
+            "Canonical mote.json documents (JSON strings or objects) to verify. Include parent documents to resolve reply links; one document may contain multiple glyphs."
+          ),
+      },
+    },
+    async ({ documents }): Promise<CallToolResult> => handleVerify(documents)
   );
 
   server.registerTool(
